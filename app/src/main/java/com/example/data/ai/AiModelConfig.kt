@@ -7,17 +7,20 @@ import com.example.model.CrosshairConfig
  * All AI screens and repositories resolve model IDs and free-tier guardrails from this object.
  */
 object AiModelConfig {
-    // Tier 1 — Primary Standard Reasoning & Multimodal Vision
-    const val PRIMARY_REASONING_MODEL = "gemini-3.8-flash"
+    // Tier 1 — Primary Standard Reasoning & Multimodal Vision (ThinkingLevel.LOW)
+    const val PRIMARY_REASONING_MODEL = "gemini-4-hydrogen"
 
-    // Tier 2 — High-Efficiency Economy Lite (auto-activated on 429, >= 80% quota, or Eco Mode)
+    // Tier 2 — High-Efficiency Economy Lite (ThinkingLevel.MINIMAL; auto-activated on timeout, 429/503, >= 80% quota, or Eco Mode)
     const val ECONOMY_LITE_MODEL = "gemini-3.5-flash-lite"
 
     // Media & Token Hygiene
     const val MEDIA_MAX_DIMENSION_PX = 896
     const val MEDIA_JPEG_QUALITY = 82
     const val DEDUP_CACHE_TTL_MS = 40_000L
+    const val PRIMARY_TIMEOUT_MS = 25_000L
+    const val FALLBACK_TIMEOUT_MS = 35_000L
     const val AI_TIMEOUT_MS = 60_000L
+    const val STRUCTURED_MAX_OUTPUT_TOKENS = 4096
 
     // Free-Tier Daily Allowances
     const val GUEST_DAILY_LIMIT = 5

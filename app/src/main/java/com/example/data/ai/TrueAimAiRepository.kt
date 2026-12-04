@@ -14,13 +14,21 @@ import com.example.model.CrosshairStyle
 import com.example.ui.AimDifficulty
 import com.example.ui.AimGameStats
 import com.google.firebase.Firebase
+import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.Schema
+import com.google.firebase.ai.type.ServerException
+import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
+import com.google.firebase.ai.type.thinkingConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
@@ -61,6 +69,44 @@ class TrueAimAiRepository(
             .readTimeout(55, TimeUnit.SECONDS)
             .writeTimeout(25, TimeUnit.SECONDS)
             .build()
+    }
+
+    private fun createStructuredModel(
+        modelName: String,
+        level: ThinkingLevel,
+        schema: Schema
+    ): GenerativeModel = Firebase.ai.generativeModel(
+        modelName = modelName,
+        generationConfig = generationConfig {
+            temperature = 0.4f
+            responseMimeType = "application/json"
+            responseSchema = schema
+            maxOutputTokens = AiModelConfig.STRUCTURED_MAX_OUTPUT_TOKENS
+            thinkingConfig = thinkingConfig {
+                thinkingLevel = level
+            }
+        }
+    )
+
+    private val primaryArchitectModel by lazy {
+        createStructuredModel(AiModelConfig.PRIMARY_REASONING_MODEL, ThinkingLevel.LOW, architectResponseSchema())
+    }
+    private val fallbackArchitectModel by lazy {
+        createStructuredModel(AiModelConfig.ECONOMY_LITE_MODEL, ThinkingLevel.MINIMAL, architectResponseSchema())
+    }
+
+    private val primaryVisionModel by lazy {
+        createStructuredModel(AiModelConfig.PRIMARY_REASONING_MODEL, ThinkingLevel.LOW, visionResponseSchema())
+    }
+    private val fallbackVisionModel by lazy {
+        createStructuredModel(AiModelConfig.ECONOMY_LITE_MODEL, ThinkingLevel.MINIMAL, visionResponseSchema())
+    }
+
+    private val primaryCoachModel by lazy {
+        createStructuredModel(AiModelConfig.PRIMARY_REASONING_MODEL, ThinkingLevel.LOW, coachResponseSchema())
+    }
+    private val fallbackCoachModel by lazy {
+        createStructuredModel(AiModelConfig.ECONOMY_LITE_MODEL, ThinkingLevel.MINIMAL, coachResponseSchema())
     }
 
     // --- 1. AI CROSSHAIR ARCHITECT ---
@@ -127,13 +173,26 @@ class TrueAimAiRepository(
                 prompt = fullPrompt,
                 imageBitmap = null,
                 imageJpegBytes = null,
-                schema = architectResponseSchema(),
+                primaryModel = primaryArchitectModel,
+                fallbackModel = fallbackArchitectModel,
                 startWithEco = startWithEco,
                 byokKey = byokKey
             )
             val parsed = parseArchitectJson(jsonText, tierUsed, autoCascaded)
             architectCache[fingerprint] = CacheEntry(parsed, System.currentTimeMillis())
             AiTaskState.Success(parsed)
+        } catch (e: TimeoutCancellationException) {
+            quotaManager.refundCredit(AiFeatureType.ARCHITECT)
+            Log.e(TAG, "AI Crosshair Architect timed out: ${e.message}", e)
+            AiTaskState.RecoveryNeeded(
+                feature = AiFeatureType.ARCHITECT,
+                reason = RecoveryReason.OFFLINE_OR_CLOUD_UNAVAILABLE,
+                message = appContext.getString(
+                    R.string.ai_cloud_unavailable_msg,
+                    e.localizedMessage ?: appContext.getString(R.string.ai_connection_error_fallback)
+                ),
+                canRetryEcoLite = !startWithEco && byokKey.isBlank()
+            )
         } catch (e: CancellationException) {
             quotaManager.refundCredit(AiFeatureType.ARCHITECT)
             throw e
@@ -227,13 +286,26 @@ class TrueAimAiRepository(
                 prompt = visionPrompt,
                 imageBitmap = downscaled,
                 imageJpegBytes = jpegBytes,
-                schema = visionResponseSchema(),
+                primaryModel = primaryVisionModel,
+                fallbackModel = fallbackVisionModel,
                 startWithEco = startWithEco,
                 byokKey = byokKey
             )
             val parsed = parseVisionJson(jsonText, localBaseline.dominantPaletteHex, tierUsed, autoCascaded)
             visionCache[fingerprint] = CacheEntry(parsed, System.currentTimeMillis())
             AiTaskState.Success(parsed)
+        } catch (e: TimeoutCancellationException) {
+            quotaManager.refundCredit(AiFeatureType.VISION)
+            Log.e(TAG, "AI Map Screenshot Analyzer timed out: ${e.message}", e)
+            AiTaskState.RecoveryNeeded(
+                feature = AiFeatureType.VISION,
+                reason = RecoveryReason.OFFLINE_OR_CLOUD_UNAVAILABLE,
+                message = appContext.getString(
+                    R.string.ai_vision_unavailable_msg,
+                    e.localizedMessage ?: appContext.getString(R.string.ai_connection_error_fallback)
+                ),
+                canRetryEcoLite = !startWithEco && byokKey.isBlank()
+            )
         } catch (e: CancellationException) {
             quotaManager.refundCredit(AiFeatureType.VISION)
             throw e
@@ -327,13 +399,26 @@ class TrueAimAiRepository(
                 prompt = coachPrompt,
                 imageBitmap = null,
                 imageJpegBytes = null,
-                schema = coachResponseSchema(),
+                primaryModel = primaryCoachModel,
+                fallbackModel = fallbackCoachModel,
                 startWithEco = startWithEco,
                 byokKey = byokKey
             )
             val parsed = parseCoachJson(jsonText, activeConfig, tierUsed, autoCascaded)
             coachCache[fingerprint] = CacheEntry(parsed, System.currentTimeMillis())
             AiTaskState.Success(parsed)
+        } catch (e: TimeoutCancellationException) {
+            quotaManager.refundCredit(AiFeatureType.COACH)
+            Log.e(TAG, "AI Aim Coach timed out: ${e.message}", e)
+            AiTaskState.RecoveryNeeded(
+                feature = AiFeatureType.COACH,
+                reason = RecoveryReason.OFFLINE_OR_CLOUD_UNAVAILABLE,
+                message = appContext.getString(
+                    R.string.ai_coach_unavailable_msg,
+                    e.localizedMessage ?: appContext.getString(R.string.ai_connection_error_fallback)
+                ),
+                canRetryEcoLite = !startWithEco && byokKey.isBlank()
+            )
         } catch (e: CancellationException) {
             quotaManager.refundCredit(AiFeatureType.COACH)
             throw e
@@ -378,7 +463,8 @@ class TrueAimAiRepository(
         prompt: String,
         imageBitmap: Bitmap?,
         imageJpegBytes: ByteArray?,
-        schema: Schema,
+        primaryModel: GenerativeModel,
+        fallbackModel: GenerativeModel,
         startWithEco: Boolean,
         byokKey: String
     ): Triple<String, AiExecutionTier, Boolean> {
@@ -398,68 +484,70 @@ class TrueAimAiRepository(
 
         // Tier 2 directly if Eco Lite Mode is ON or >= 80% quota
         if (startWithEco) {
-            val text = invokeFirebaseAi(
-                modelName = AiModelConfig.ECONOMY_LITE_MODEL,
+            val text = invokeFirebaseAiStream(
+                model = fallbackModel,
                 prompt = prompt,
                 imageBitmap = imageBitmap,
-                schema = schema
+                timeoutMs = AiModelConfig.FALLBACK_TIMEOUT_MS
             )
             return Triple(text, AiExecutionTier.ECONOMY_LITE, false)
         }
 
-        // Tier 1 Primary -> Automatic Cascade to Tier 2 Economy Lite on 429 / RESOURCE_EXHAUSTED
-        return try {
-            val text = invokeFirebaseAi(
-                modelName = AiModelConfig.PRIMARY_REASONING_MODEL,
+        // Tier 1 Primary (25s) -> Automatic Cascade to Tier 2 Economy Lite (35s) on timeout, 429, or 503/504
+        try {
+            val text = invokeFirebaseAiStream(
+                model = primaryModel,
                 prompt = prompt,
                 imageBitmap = imageBitmap,
-                schema = schema
+                timeoutMs = AiModelConfig.PRIMARY_TIMEOUT_MS
             )
-            Triple(text, AiExecutionTier.PRIMARY_CLOUD, false)
+            return Triple(text, AiExecutionTier.PRIMARY_CLOUD, false)
+        } catch (e: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            Log.w(TAG, "Primary model timed out after ${AiModelConfig.PRIMARY_TIMEOUT_MS}ms; cascading to ${AiModelConfig.ECONOMY_LITE_MODEL}", e)
         } catch (e: CancellationException) {
             throw e
         } catch (primaryError: Exception) {
-            if (isRateLimitException(primaryError)) {
-                Log.w(TAG, "Primary model rate-limited; auto-cascading to ${AiModelConfig.ECONOMY_LITE_MODEL}")
-                quotaManager.recordFallbackCascade()
-                val text = invokeFirebaseAi(
-                    modelName = AiModelConfig.ECONOMY_LITE_MODEL,
-                    prompt = prompt,
-                    imageBitmap = imageBitmap,
-                    schema = schema
-                )
-                Triple(text, AiExecutionTier.ECONOMY_LITE, true)
-            } else {
+            if (!isTransientAiFailure(primaryError)) {
                 throw primaryError
             }
+            Log.w(TAG, "Primary model hit transient failure; cascading to ${AiModelConfig.ECONOMY_LITE_MODEL}", primaryError)
         }
+
+        quotaManager.recordFallbackCascade()
+        val fallbackText = invokeFirebaseAiStream(
+            model = fallbackModel,
+            prompt = prompt,
+            imageBitmap = imageBitmap,
+            timeoutMs = AiModelConfig.FALLBACK_TIMEOUT_MS
+        )
+        return Triple(fallbackText, AiExecutionTier.ECONOMY_LITE, true)
     }
 
-    private suspend fun invokeFirebaseAi(
-        modelName: String,
+    private suspend fun invokeFirebaseAiStream(
+        model: GenerativeModel,
         prompt: String,
         imageBitmap: Bitmap?,
-        schema: Schema
-    ): String = withTimeout(AiModelConfig.AI_TIMEOUT_MS) {
-        val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
-            modelName = modelName,
-            generationConfig = generationConfig {
-                temperature = 0.4f
-                responseMimeType = "application/json"
-                responseSchema = schema
-            }
-        )
-        val response = if (imageBitmap != null) {
-            model.generateContent(
+        timeoutMs: Long
+    ): String = withTimeout(timeoutMs) {
+        val stream = if (imageBitmap != null) {
+            model.generateContentStream(
                 content {
                     image(imageBitmap)
                     text(prompt)
                 }
             )
         } else {
-            model.generateContent(prompt)
+            model.generateContentStream(prompt)
         }
-        response.text?.trim()?.takeIf { it.isNotBlank() }
+        val buffer = StringBuilder()
+        stream.collect { chunk ->
+            val delta = chunk.text
+            if (!delta.isNullOrEmpty()) {
+                buffer.append(delta)
+            }
+        }
+        buffer.toString().trim().takeIf { it.isNotBlank() }
             ?: throw IllegalStateException(appContext.getString(R.string.ai_empty_cloud_response_error))
     }
 
@@ -772,7 +860,23 @@ class TrueAimAiRepository(
         }
     }
 
+    private fun isTransientAiFailure(e: Exception): Boolean {
+        if (e is RequestTimeoutException || e is QuotaExceededException) {
+            return true
+        }
+        if (e is ServerException) {
+            val message = e.message.orEmpty().lowercase()
+            if ("app check" in message || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message)) {
+                return false
+            }
+            return TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message) ||
+                TRANSIENT_SERVER_ERROR_PHRASES.any { phrase -> phrase in message }
+        }
+        return false
+    }
+
     private fun isRateLimitException(e: Throwable): Boolean {
+        if (e is QuotaExceededException) return true
         val chainMsg = generateSequence(e) { it.cause }
             .mapNotNull { it.message }
             .joinToString(" ")
@@ -801,5 +905,18 @@ class TrueAimAiRepository(
 
     companion object {
         private const val TAG = "TrueAimAiRepository"
+        private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:429|503|504)\\b")
+        private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403)\\b")
+        private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
+            "unavailable",
+            "overloaded",
+            "high demand",
+            "resource exhausted",
+            "resource_exhausted",
+            "quota",
+            "rate limit",
+            "too many requests",
+            "deadline exceeded",
+        )
     }
 }

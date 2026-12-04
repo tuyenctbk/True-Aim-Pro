@@ -724,18 +724,21 @@ class UsageQuotaManager internal constructor(
                 val bonusGrace = (snap.getLong("bonusGraceCredits") ?: 0L).toInt().coerceIn(0, 3)
                 val graceClaimed = snap.getBoolean("graceClaimed") ?: false
                 val ecoLiteMode = snap.getBoolean("ecoLiteMode") ?: false
-                val nextCascade = ((snap.getLong("fallbackCascadeCount") ?: 0L).toInt() + 1).coerceAtMost(500)
+                val currentCascade = (snap.getLong("fallbackCascadeCount") ?: 0L).toInt().coerceIn(0, 500)
+                val nextCascade = (currentCascade + 1).coerceAtMost(500)
 
-                transaction.update(
-                    docRef,
-                    mapOf(
-                        "architectUsed" to architectUsed,
-                        "visionUsed" to visionUsed,
-                        "coachUsed" to coachUsed,
-                        "fallbackCascadeCount" to nextCascade,
-                        "updatedAt" to FieldValue.serverTimestamp()
+                if (nextCascade != currentCascade) {
+                    transaction.update(
+                        docRef,
+                        mapOf(
+                            "architectUsed" to architectUsed,
+                            "visionUsed" to visionUsed,
+                            "coachUsed" to coachUsed,
+                            "fallbackCascadeCount" to nextCascade,
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        )
                     )
-                )
+                }
 
                 val currentUser = auth.currentUser
                 QuotaSnapshot(
