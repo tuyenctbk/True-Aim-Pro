@@ -74,6 +74,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -96,6 +97,7 @@ import com.example.data.CrosshairRepository
 import com.example.data.analytics.AppEventTracker
 import com.example.data.analytics.AppEventType
 import com.example.model.CrosshairConfig
+import com.example.model.PredefinedCrosshairCatalog
 import com.example.ui.components.CrosshairView
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.NeonGreen
@@ -1066,9 +1068,8 @@ private fun CalibrateFloatingWidget(
                     ) {
                         savedPresets.forEach { preset ->
                             val isSelected = config.id == preset.id
-                            val displayName = preset.name.ifBlank {
-                                stringResource(R.string.default_custom_crosshair_name)
-                            }
+                            val context = LocalContext.current
+                            val displayName = PredefinedCrosshairCatalog.resolveDisplayName(context, preset)
                             Row(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))

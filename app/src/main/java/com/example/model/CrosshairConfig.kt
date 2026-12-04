@@ -3,6 +3,7 @@ package com.example.model
 import android.content.Context
 import androidx.annotation.StringRes
 import com.example.R
+import java.util.Locale
 
 enum class CrosshairStyle(val category: String, @param:StringRes val nameRes: Int) {
     CLASSIC_CROSS(CrosshairConfig.CATEGORY_CLASSIC, R.string.style_classic_cross),
@@ -111,7 +112,7 @@ data class CrosshairConfig(
         const val CATEGORY_AI_COACH = "AI Coach"
 
         @StringRes
-        fun resolveCategoryLabelRes(rawCategory: String): Int? = when (rawCategory.trim().lowercase()) {
+        fun resolveCategoryLabelRes(rawCategory: String): Int? = when (rawCategory.trim().lowercase(Locale.ROOT)) {
             "classic" -> R.string.category_classic
             "dot" -> R.string.category_dot
             "circle" -> R.string.category_circle

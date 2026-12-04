@@ -38,7 +38,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.net.SocketTimeoutException
 import java.security.MessageDigest
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
@@ -46,7 +48,7 @@ import kotlin.math.roundToInt
 /**
  * Orchestrates TrueAim Pro's 3-Tier Free-Tier AI Architecture:
  * - Token Hygiene: SHA-256 fingerprint dedup cache (40s TTL) + bitmap downscaling (<= 896px, JPEG 82%)
- * - Tier 1: Firebase AI Logic Primary Cloud (gemini-3.8-flash) with structured JSON schema
+ * - Tier 1: Firebase AI Logic Primary Cloud (gemini-4-hydrogen) with structured JSON schema
  * - Tier 2: Auto-Cascade Economy Lite (gemini-3.5-flash-lite) on >= 80% quota, Eco Mode, or 429
  * - Optional BYOK: User-provided Gemini key direct REST pass-through (zero developer cost)
  * - Tier 3: Zero-Cost On-Device Local Fallback Engine (instant, offline-ready, 0 credits)
@@ -121,7 +123,7 @@ class TrueAimAiRepository(
         }
 
         // Fingerprint deduplication (40s TTL) — 0 extra tokens on accidental double-taps
-        val fingerprint = sha256("architect|${cleanPrompt.lowercase()}")
+        val fingerprint = sha256("architect|${cleanPrompt.lowercase(Locale.ROOT)}")
         architectCache[fingerprint]?.let { cached ->
             if (System.currentTimeMillis() - cached.timestampMs <= AiModelConfig.DEDUP_CACHE_TTL_MS) {
                 return AiTaskState.Success(cached.value.copy(fromCache = true))
@@ -851,8 +853,7 @@ class TrueAimAiRepository(
         val cleaned = raw?.trim()?.removePrefix("#")?.removePrefix("0x") ?: return fallback
         return try {
             when (cleaned.length) {
-                6 -> 0xFF000000L or cleaned.toLong(16)
-                8 -> cleaned.toLong(16)
+                6, 8 -> 0xFF000000L or (cleaned.toLong(16) and 0x00FFFFFFL)
                 else -> fallback
             }
         } catch (_: Exception) {
@@ -861,11 +862,13 @@ class TrueAimAiRepository(
     }
 
     private fun isTransientAiFailure(e: Exception): Boolean {
-        if (e is RequestTimeoutException || e is QuotaExceededException) {
+        val chain = generateSequence<Throwable>(e) { it.cause }.toList()
+        if (chain.any { it is RequestTimeoutException || it is QuotaExceededException || it is SocketTimeoutException }) {
             return true
         }
-        if (e is ServerException) {
-            val message = e.message.orEmpty().lowercase()
+        val serverEx = chain.filterIsInstance<ServerException>().firstOrNull()
+        if (serverEx != null) {
+            val message = chain.mapNotNull { it.message }.joinToString(" ").lowercase(Locale.ROOT)
             if ("app check" in message || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message)) {
                 return false
             }
@@ -880,7 +883,7 @@ class TrueAimAiRepository(
         val chainMsg = generateSequence(e) { it.cause }
             .mapNotNull { it.message }
             .joinToString(" ")
-            .lowercase()
+            .lowercase(Locale.ROOT)
         return chainMsg.contains("429") ||
             chainMsg.contains("resource_exhausted") ||
             chainMsg.contains("quota") ||
