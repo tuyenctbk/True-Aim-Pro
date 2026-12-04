@@ -1395,7 +1395,7 @@ private fun GameGuideCard(
 
 @Composable
 private fun localizedEventCategory(categoryKey: String): String {
-    val resId = when (categoryKey.lowercase()) {
+    val resId = when (categoryKey.lowercase(Locale.ROOT)) {
         "lifecycle" -> R.string.event_cat_lifecycle
         "navigation" -> R.string.event_cat_navigation
         "overlay" -> R.string.event_cat_overlay
