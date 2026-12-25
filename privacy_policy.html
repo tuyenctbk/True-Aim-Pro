@@ -7,110 +7,144 @@
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            line-height: 1.6;
-            color: #1a1a1a;
-            background-color: #fcfcfc;
+            line-height: 1.65;
+            color: #18202c;
+            background-color: #f4f7fb;
             margin: 0;
             padding: 24px;
         }
         .container {
-            max-width: 800px;
+            max-width: 820px;
             margin: 0 auto;
             background: #ffffff;
             padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-            border: 1px solid #eaeaea;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(7, 11, 18, 0.08);
+            border: 1px solid #e4eaf2;
+        }
+        .brand {
+            display: inline-block;
+            background: #0a0f13;
+            color: #00e676;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
         }
         h1 {
             font-size: 28px;
-            color: #111;
-            margin-top: 0;
-            margin-bottom: 8px;
+            color: #0b1220;
+            margin: 0 0 8px 0;
         }
         .subtitle {
-            color: #666;
+            color: #5a6678;
             font-size: 14px;
-            margin-bottom: 32px;
-            border-bottom: 1px solid #eee;
+            margin-bottom: 28px;
+            border-bottom: 1px solid #e9eef5;
             padding-bottom: 16px;
         }
         h2 {
-            font-size: 20px;
-            color: #222;
+            font-size: 19px;
+            color: #0f172a;
             margin-top: 28px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
         p, li {
             font-size: 15px;
-            color: #444;
+            color: #364152;
         }
         ul {
             padding-left: 20px;
         }
         .highlight-box {
-            background-color: #f7f9fc;
-            border-left: 4px solid #6366f1;
+            background-color: #eefbf4;
+            border-left: 4px solid #00c853;
             padding: 16px;
-            border-radius: 4px;
+            border-radius: 6px;
             margin: 20px 0;
+        }
+        a {
+            color: #0284c7;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
         }
         footer {
             margin-top: 40px;
             padding-top: 20px;
-            border-top: 1px solid #eee;
+            border-top: 1px solid #e9eef5;
             font-size: 13px;
-            color: #888;
+            color: #6b7280;
             text-align: center;
         }
     </style>
 </head>
 <body>
     <div class="container">
+        <div class="brand">TrueAim Pro • v2.1</div>
         <h1>Privacy Policy</h1>
-        <div class="subtitle">Effective Date: August 28, 2026 | Last Updated: August 28, 2026</div>
+        <div class="subtitle">Effective Date: December 25, 2026 &nbsp;|&nbsp; Last Updated: December 25, 2026</div>
 
-        <p>This Privacy Policy governs the use of the <strong>TrueAim Pro</strong> mobile application ("App") provided by our development team. We are committed to protecting your privacy and ensuring transparency regarding data processing.</p>
+        <p>This Privacy Policy explains how <strong>TrueAim Pro</strong> (package ID: <code>com.soloprono.trueaim</code>) handles your information on Android phones, tablets, and Android TV.</p>
 
         <div class="highlight-box">
-            <strong>Key Summary:</strong> TrueAim Pro operates primarily on-device. We do not collect, store, sell, or transmit any of your personal data, contact information, photos, files, or location data.
+            <strong>Quick Summary:</strong> TrueAim Pro contains <strong>no ads</strong>, <strong>no ad tracking SDKs</strong>, and <strong>no donation prompts</strong>. Your custom reticles, 4-slot game loadouts, Aim Trainer history, and preferences are stored locally on your device. Cloud features (AI Lab &amp; optional Google Sign-In) run only when you actively choose to use them.
         </div>
 
-        <h2>1. Information Collection & Usage</h2>
-        <p>TrueAim Pro is designed as a utility tool for mobile gaming accuracy customization. The App processes information solely on your local device:</p>
+        <h2>1. Data Stored Locally on Your Device</h2>
         <ul>
-            <li><strong>Crosshair Configuration & Presets:</strong> Your custom reticle designs, sizes, colors, and game presets are stored locally on your device's memory.</li>
-            <li><strong>Aim Trainer Performance Metrics:</strong> Reaction times, accuracy percentages, and training session counts are saved locally for performance statistics tracking.</li>
-            <li><strong>User Preferences:</strong> App theme options, sensor toggles, and onboarding status are stored strictly locally via local key-value preferences.</li>
+            <li><strong>Crosshair Designs &amp; Game Loadouts:</strong> Custom reticles, favorites, and 4-weapon game loadouts (AR, Sniper, SMG, Shotgun) are saved locally in an on-device Room database.</li>
+            <li><strong>Aim Trainer Progress:</strong> Drill scores, reaction times (ms), accuracy, daily streaks, and personal bests are stored locally on your device and can be cleared anytime inside the app.</li>
+            <li><strong>App Preferences:</strong> Theme, HUD layout, lock mode, sensor toggles, and onboarding status are stored locally in app preferences.</li>
         </ul>
 
-        <h2>2. Android System Permissions</h2>
-        <p>To deliver its visual utility features, TrueAim Pro requests the following system permission:</p>
+        <h2>2. Optional Cloud AI Lab &amp; Google Sign-In</h2>
+        <p>Core overlay, loadout, share code, and Aim Trainer features work completely offline. When you choose to use Cloud AI tools inside the <strong>AI Lab</strong>:</p>
         <ul>
-            <li><strong>Display Over Other Apps (SYSTEM_ALERT_WINDOW):</strong> Required to render custom reticle overlays floating above mobile shooter games. This permission is used exclusively for visual reticle rendering and floating control buttons. No screen content is recorded, captured, or transmitted.</li>
+            <li><strong>Firebase AI Logic (Gemini):</strong> Text prompts, aim drill metrics (for AI Coach), or a screenshot you explicitly select via the Android Photo Picker are sent securely over HTTPS to generate reticle or coaching suggestions. Images are resized on-device before sending and are not retained as user profiles by TrueAim Pro.</li>
+            <li><strong>Optional Google Sign-In &amp; Quota Ledger:</strong> Signing in with Google (via Android Credential Manager) is optional and used solely to increase your daily free cloud AI quota and sync your daily usage counter in Firebase Firestore under your account ID.</li>
+            <li><strong>Firebase App Check:</strong> Helps protect cloud AI requests from abuse and unauthorized traffic.</li>
+            <li><strong>Optional Personal API Key (BYOK):</strong> If you enter your own Gemini API key, it is stored strictly on your device and sent directly to Google's Gemini API only when you run a request.</li>
+            <li><strong>Offline Fallback:</strong> You can run local on-device engines anytime without sending data over the internet.</li>
         </ul>
 
-        <h2>3. Hardware Sensors</h2>
-        <p>The App accesses hardware sensors (Light Sensor, Proximity Sensor, and Accelerometer/Gyroscope) strictly on-device to enable smart automation features (e.g., auto-hiding the reticle when the device is face-down or adjusting opacity in dark ambient environments). Sensor readings are processed in real-time and never logged or transmitted.</p>
+        <h2>3. Permissions We Request</h2>
+        <ul>
+            <li><strong>Display Over Other Apps (SYSTEM_ALERT_WINDOW):</strong> Used solely to draw your floating crosshair reticle and calibration pill over games. TrueAim Pro does not record your screen or capture background content.</li>
+            <li><strong>Foreground Service &amp; Notifications (FOREGROUND_SERVICE_SPECIAL_USE, POST_NOTIFICATIONS):</strong> Keeps the floating HUD active reliably while playing and lets you toggle or unlock it from the notification shade.</li>
+            <li><strong>Internet &amp; Network State (INTERNET, ACCESS_NETWORK_STATE):</strong> Required only for optional Cloud AI Lab requests, Google Sign-In, and quota sync.</li>
+            <li><strong>Vibration (VIBRATE):</strong> Optional haptic feedback for Aim Trainer hits and HUD switches.</li>
+            <li><strong>Zero-Permission Photo Picker:</strong> When analyzing a map screenshot in AI Lab, TrueAim Pro uses Android's built-in Photo Picker so it only receives the single image you choose. Broad gallery or storage permissions are never requested.</li>
+        </ul>
 
-        <h2>4. Third-Party Services & Analytics</h2>
-        <p>TrueAim Pro does not incorporate tracking SDKs, invasive third-party analytics, or behavioral data broker services. Standard system crash logs provided anonymously by Google Play Console may be referenced solely to resolve stability issues.</p>
+        <h2>4. Hardware Sensors</h2>
+        <p>Light, proximity, and accelerometer sensors (when enabled in Settings) are processed strictly in real time on your device for features like auto-hiding the HUD or adjusting brightness. Sensor readings are never saved or transmitted.</p>
 
-        <h2>5. Data Security & Storage</h2>
-        <p>Since all crosshairs and usage stats remain on your device, your data is protected by Android's built-in application sandboxing architecture. Uninstalling the application will remove all local data.</p>
+        <h2>5. Sharing &amp; Exported Files</h2>
+        <p>When you tap Share to export a visual PNG reticle or loadout card, TrueAim Pro writes a temporary image to its private cache directory and shares it through Android's secure <code>FileProvider</code> only to the app you select. Short share codes (<code>TA2-</code> / <code>TL1-</code>) contain only reticle geometry and color values.</p>
 
-        <h2>6. Children's Privacy</h2>
-        <p>Our application does not target or knowingly collect personal information from children under the age of 13. TrueAim Pro complies with all applicable COPPA guidelines.</p>
+        <h2>6. Data Security, Retention &amp; Deletion</h2>
+        <p>Local data is protected by Android app sandboxing. You can clear Aim Trainer history, delete custom loadouts, clear your optional API key, or sign out directly in the app. Uninstalling TrueAim Pro deletes all local data. To request deletion of your optional cloud quota record linked to Google Sign-In, email us at the address below.</p>
 
-        <h2>7. Compliance with Google Play Policies</h2>
-        <p>This App strictly adheres to the Google Play Developer Program Policies, including User Data, Permissions, and System Alert Window guidelines. TrueAim Pro does not modify third-party game binaries, inject code into other processes, or provide unfair automated gaming advantages.</p>
+        <h2>7. Children's Privacy</h2>
+        <p>TrueAim Pro does not knowingly collect personal information from children under 13 and complies with applicable child privacy laws (including COPPA).</p>
 
-        <h2>8. Contact Us</h2>
-        <p>If you have any questions, concerns, or inquiries regarding this Privacy Policy, please contact our support team at:</p>
-        <p><strong>Email:</strong> support@trueaimpro.app</p>
+        <h2>8. Fair Play &amp; Google Play Compliance</h2>
+        <p>TrueAim Pro is strictly a visual overlay and aim practice utility. It does not modify game files, inject code into other processes, read game memory, or provide automated aiming or cheats.</p>
+
+        <h2>9. Changes to This Policy</h2>
+        <p>We may update this Privacy Policy as features evolve. Any updates will be reflected by the "Last Updated" date at the top of this page.</p>
+
+        <h2>10. Contact Us</h2>
+        <p>If you have privacy questions or data deletion requests, contact us at:</p>
+        <p><strong>Email:</strong> <a href="mailto:tuyenctbk@gmail.com">tuyenctbk@gmail.com</a></p>
 
         <footer>
-            &copy; 2026 TrueAim Pro Team. All rights reserved.
+            &copy; 2026 TrueAim Pro. All rights reserved.
         </footer>
     </div>
 </body>

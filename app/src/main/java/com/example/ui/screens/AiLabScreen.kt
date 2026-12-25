@@ -9,6 +9,17 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -68,21 +79,25 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.data.AimProgressSummary
 import com.example.data.UsageStats
 import com.example.data.ai.AiArchitectResult
 import com.example.data.ai.AiCoachResult
 import com.example.data.ai.AiExecutionTier
 import com.example.data.ai.AiTaskState
 import com.example.data.ai.AiVisionResult
+import com.example.data.ai.DailyTrainingPlanBuilder
 import com.example.data.ai.QuotaSnapshot
 import com.example.data.analytics.AnalyticsSummary
 import com.example.model.CrosshairConfig
 import com.example.ui.AiLabViewModel
 import com.example.ui.AimDifficulty
+import com.example.ui.AimDrillMode
 import com.example.ui.AimGameStats
 import com.example.ui.CrosshairViewModel
 import com.example.ui.components.AiTierBadge
 import com.example.ui.components.CrosshairView
+import com.example.ui.components.DailyTrainingPlanCard
 import com.example.ui.components.QuotaStatusHeaderCard
 import com.example.ui.components.SmartQuotaRecoveryCard
 import com.example.ui.components.SoftNudgeBanner
@@ -96,6 +111,7 @@ fun AiLabScreen(
     crosshairViewModel: CrosshairViewModel,
     aiViewModel: AiLabViewModel,
     onNavigateToStudio: () -> Unit,
+    onLaunchDrill: ((AimDrillMode, AimDifficulty) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -115,6 +131,7 @@ fun AiLabScreen(
     val difficulty by crosshairViewModel.selectedDifficulty.collectAsState()
     val usageStats by crosshairViewModel.usageStats.collectAsState()
     val analyticsSummary by crosshairViewModel.analyticsSummary.collectAsState()
+    val aimProgressSummary by crosshairViewModel.aimProgressSummary.collectAsState()
 
     LaunchedEffect(statusBanner) {
         statusBanner?.let { msg ->
@@ -169,7 +186,11 @@ fun AiLabScreen(
         )
 
         // Stage 1: Soft Nudge Banner at >= 80% Usage
-        if (quota.isSoftNudgeActive) {
+        AnimatedVisibility(
+            visible = quota.isSoftNudgeActive,
+            enter = expandVertically(tween(240)) + fadeIn(tween(200)),
+            exit = shrinkVertically(tween(180)) + fadeOut(tween(150))
+        ) {
             SoftNudgeBanner(
                 quota = quota,
                 onSwitchToEcoLite = { aiViewModel.toggleEcoLiteMode(true) }
@@ -182,59 +203,90 @@ fun AiLabScreen(
             onSelect = { aiViewModel.selectTool(it) }
         )
 
-        when (selectedTool) {
-            0 -> ArchitectToolSection(
-                prompt = architectPrompt,
-                onPromptChange = { aiViewModel.setArchitectPrompt(it) },
-                state = architectState,
-                quota = quota,
-                onGenerateCloud = { aiViewModel.runArchitect() },
-                onGenerateEco = { aiViewModel.runArchitect(forceEcoLite = true) },
-                onGenerateLocal = { aiViewModel.runArchitectLocally() },
-                onClaimGrace = { aiViewModel.claimDailyGraceCredits() },
-                onOpenUnlockSheet = { aiViewModel.openValueReceiptSheet() },
-                onEquipConfig = applyAiConfig
-            )
-
-            1 -> VisionContrastToolSection(
-                screenshot = pickedScreenshot,
-                state = visionState,
-                quota = quota,
-                onPickScreenshot = {
-                    photoPickerLauncher.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+        AnimatedContent(
+            targetState = selectedTool,
+            transitionSpec = {
+                val forward = targetState > initialState
+                (slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { w ->
+                    if (forward) w / 12 else -w / 12
+                } + fadeIn(tween(200))) togetherWith
+                    (slideOutHorizontally(tween(170, easing = FastOutSlowInEasing)) { w ->
+                        if (forward) -w / 14 else w / 14
+                    } + fadeOut(tween(140)))
+            },
+            label = "ai_tool_tab_transition"
+        ) { tabIndex ->
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                when (tabIndex) {
+                    0 -> ArchitectToolSection(
+                        prompt = architectPrompt,
+                        onPromptChange = { aiViewModel.setArchitectPrompt(it) },
+                        state = architectState,
+                        quota = quota,
+                        onGenerateCloud = { aiViewModel.runArchitect() },
+                        onGenerateEco = { aiViewModel.runArchitect(forceEcoLite = true) },
+                        onGenerateLocal = { aiViewModel.runArchitectLocally() },
+                        onClaimGrace = { aiViewModel.claimDailyGraceCredits() },
+                        onOpenUnlockSheet = { aiViewModel.openValueReceiptSheet() },
+                        onEquipConfig = applyAiConfig
                     )
-                },
-                onReanalyzeEco = { aiViewModel.runVisionAnalysis(forceEcoLite = true) },
-                onAnalyzeLocal = { aiViewModel.runVisionAnalysisLocally() },
-                onClaimGrace = { aiViewModel.claimDailyGraceCredits() },
-                onOpenUnlockSheet = { aiViewModel.openValueReceiptSheet() },
-                onEquipConfig = applyAiConfig
-            )
 
-            2 -> AimCoachToolSection(
-                lastDrill = gameStats,
-                difficulty = difficulty,
-                usageStats = usageStats,
-                summary = analyticsSummary,
-                activeConfig = activeConfig,
-                state = coachState,
-                quota = quota,
-                onAnalyzeCloud = {
-                    aiViewModel.runAimCoach(gameStats, difficulty, usageStats, analyticsSummary, activeConfig)
-                },
-                onAnalyzeEco = {
-                    aiViewModel.runAimCoach(
-                        gameStats, difficulty, usageStats, analyticsSummary, activeConfig, forceEcoLite = true
+                    1 -> VisionContrastToolSection(
+                        screenshot = pickedScreenshot,
+                        state = visionState,
+                        quota = quota,
+                        onPickScreenshot = {
+                            photoPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        onReanalyzeEco = { aiViewModel.runVisionAnalysis(forceEcoLite = true) },
+                        onAnalyzeLocal = { aiViewModel.runVisionAnalysisLocally() },
+                        onClaimGrace = { aiViewModel.claimDailyGraceCredits() },
+                        onOpenUnlockSheet = { aiViewModel.openValueReceiptSheet() },
+                        onEquipConfig = applyAiConfig
                     )
-                },
-                onAnalyzeLocal = {
-                    aiViewModel.runAimCoachLocally(gameStats, difficulty, usageStats, analyticsSummary, activeConfig)
-                },
-                onClaimGrace = { aiViewModel.claimDailyGraceCredits() },
-                onOpenUnlockSheet = { aiViewModel.openValueReceiptSheet() },
-                onEquipConfig = applyAiConfig
-            )
+
+                    2 -> AimCoachToolSection(
+                        lastDrill = gameStats,
+                        difficulty = difficulty,
+                        usageStats = usageStats,
+                        summary = analyticsSummary,
+                        progressSummary = aimProgressSummary,
+                        activeConfig = activeConfig,
+                        state = coachState,
+                        quota = quota,
+                        onLaunchDrill = { mode, diff ->
+                            if (onLaunchDrill != null) {
+                                onLaunchDrill(mode, diff)
+                            } else {
+                                crosshairViewModel.launchRecommendedDrill(mode, diff)
+                            }
+                        },
+                        onAnalyzeCloud = {
+                            aiViewModel.runAimCoach(
+                                gameStats, difficulty, usageStats, analyticsSummary, activeConfig,
+                                progressSummary = aimProgressSummary
+                            )
+                        },
+                        onAnalyzeEco = {
+                            aiViewModel.runAimCoach(
+                                gameStats, difficulty, usageStats, analyticsSummary, activeConfig,
+                                progressSummary = aimProgressSummary, forceEcoLite = true
+                            )
+                        },
+                        onAnalyzeLocal = {
+                            aiViewModel.runAimCoachLocally(
+                                gameStats, difficulty, usageStats, analyticsSummary, activeConfig,
+                                progressSummary = aimProgressSummary
+                            )
+                        },
+                        onClaimGrace = { aiViewModel.claimDailyGraceCredits() },
+                        onOpenUnlockSheet = { aiViewModel.openValueReceiptSheet() },
+                        onEquipConfig = applyAiConfig
+                    )
+                }
+            }
         }
     }
 
@@ -752,9 +804,11 @@ private fun AimCoachToolSection(
     difficulty: AimDifficulty,
     usageStats: UsageStats,
     summary: AnalyticsSummary,
+    progressSummary: AimProgressSummary,
     activeConfig: CrosshairConfig,
     state: AiTaskState<AiCoachResult>,
     quota: QuotaSnapshot,
+    onLaunchDrill: (AimDrillMode, AimDifficulty) -> Unit,
     onAnalyzeCloud: () -> Unit,
     onAnalyzeEco: () -> Unit,
     onAnalyzeLocal: () -> Unit,
@@ -762,9 +816,19 @@ private fun AimCoachToolSection(
     onOpenUnlockSheet: () -> Unit,
     onEquipConfig: (CrosshairConfig) -> Unit
 ) {
+    val dailyPlan = androidx.compose.runtime.remember(progressSummary) {
+        DailyTrainingPlanBuilder.build(progressSummary)
+    }
     val accuracy = if (lastDrill.totalTargets > 0) {
         ((lastDrill.targetsHit.toFloat() / lastDrill.totalTargets.toFloat()) * 100f).toInt()
-    } else 0
+    } else dailyPlan.insight.recentAvgAccuracy
+
+    // Interactive 3-Drill Daily Training Plan (live checklist synced to Room history)
+    DailyTrainingPlanCard(
+        plan = dailyPlan,
+        dailyStreakDays = progressSummary.dailyStreakDays,
+        onLaunchDrill = onLaunchDrill
+    )
 
     Card(
         shape = RoundedCornerShape(22.dp),

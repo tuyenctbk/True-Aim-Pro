@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import com.example.R
+import com.example.data.AimProgressSummary
 import com.example.data.UsageStats
 import com.example.data.analytics.AnalyticsSummary
 import com.example.model.CrosshairConfig
@@ -318,14 +319,33 @@ object LocalAiFallbackEngine {
         difficulty: AimDifficulty,
         usageStats: UsageStats,
         summary: AnalyticsSummary,
-        activeConfig: CrosshairConfig
+        activeConfig: CrosshairConfig,
+        progressSummary: AimProgressSummary = AimProgressSummary()
     ): AiCoachResult {
+        val dailyPlan = DailyTrainingPlanBuilder.build(progressSummary)
+        val insight = dailyPlan.insight
+        val weakestLabel = context.getString(insight.weakestMode.titleRes)
         val accuracy = if (lastDrill.totalTargets > 0) {
             ((lastDrill.targetsHit.toFloat() / lastDrill.totalTargets.toFloat()) * 100f).roundToInt()
-        } else 0
-        val reaction = lastDrill.avgReactionTimeMs
-        val hasDrillData = lastDrill.totalTargets > 0
+        } else insight.recentAvgAccuracy
+        val reaction = if (lastDrill.avgReactionTimeMs > 0L) {
+            lastDrill.avgReactionTimeMs
+        } else insight.recentAvgReactionMs
+        val hasDrillData = lastDrill.totalTargets > 0 || insight.hasHistory
         val difficultyLabel = context.getString(difficulty.titleRes)
+        val nextDrill = dailyPlan.nextIncompleteDrill ?: dailyPlan.drills.first()
+        val nextModeLabel = context.getString(nextDrill.mode.titleRes)
+        val nextDiffLabel = context.getString(nextDrill.difficulty.titleRes)
+
+        val trendNote = when {
+            insight.scoreDeltaVsPrev != null && insight.scoreDeltaVsPrev > 0 ->
+                context.getString(R.string.ai_coach_local_trend_up, insight.scoreDeltaVsPrev, weakestLabel)
+            insight.scoreDeltaVsPrev != null && insight.scoreDeltaVsPrev < 0 ->
+                context.getString(R.string.ai_coach_local_trend_down, -insight.scoreDeltaVsPrev, weakestLabel)
+            insight.hasHistory ->
+                context.getString(R.string.ai_coach_local_trend_focus, weakestLabel, progressSummary.dailyStreakDays)
+            else -> ""
+        }
 
         val headline: String
         val diagnosis: String
@@ -341,7 +361,13 @@ object LocalAiFallbackEngine {
                     summary.aimDrillsCompleted,
                     usageStats.totalSessionsCount
                 )
-                drillFocus = context.getString(R.string.ai_coach_local_nodata_drill)
+                drillFocus = context.getString(
+                    R.string.ai_coach_local_plan_focus_format,
+                    nextModeLabel,
+                    nextDiffLabel,
+                    nextDrill.targetScoreGoal,
+                    dailyPlan.completedCount
+                )
                 suggestedConfig = activeConfig.copy(
                     id = "ai_coach_${System.currentTimeMillis()}",
                     name = context.getString(R.string.ai_coach_local_nodata_name, activeConfig.name),
@@ -354,14 +380,23 @@ object LocalAiFallbackEngine {
             }
             accuracy < 65 -> {
                 headline = context.getString(R.string.ai_coach_local_lowacc_headline)
-                diagnosis = context.getString(
-                    R.string.ai_coach_local_lowacc_diagnosis,
-                    accuracy,
-                    reaction,
-                    lastDrill.bestStreak,
-                    difficultyLabel
+                diagnosis = listOf(
+                    context.getString(
+                        R.string.ai_coach_local_lowacc_diagnosis,
+                        accuracy,
+                        reaction,
+                        lastDrill.bestStreak,
+                        difficultyLabel
+                    ),
+                    trendNote
+                ).filter { it.isNotBlank() }.joinToString(" ")
+                drillFocus = context.getString(
+                    R.string.ai_coach_local_plan_focus_format,
+                    nextModeLabel,
+                    nextDiffLabel,
+                    nextDrill.targetScoreGoal,
+                    dailyPlan.completedCount
                 )
-                drillFocus = context.getString(R.string.ai_coach_local_lowacc_drill)
                 suggestedConfig = activeConfig.copy(
                     id = "ai_coach_${System.currentTimeMillis()}",
                     name = context.getString(R.string.ai_coach_local_lowacc_name),
@@ -379,12 +414,21 @@ object LocalAiFallbackEngine {
             }
             reaction > 560L -> {
                 headline = context.getString(R.string.ai_coach_local_slow_headline)
-                diagnosis = context.getString(
-                    R.string.ai_coach_local_slow_diagnosis,
-                    accuracy,
-                    reaction
+                diagnosis = listOf(
+                    context.getString(
+                        R.string.ai_coach_local_slow_diagnosis,
+                        accuracy,
+                        reaction
+                    ),
+                    trendNote
+                ).filter { it.isNotBlank() }.joinToString(" ")
+                drillFocus = context.getString(
+                    R.string.ai_coach_local_plan_focus_format,
+                    nextModeLabel,
+                    nextDiffLabel,
+                    nextDrill.targetScoreGoal,
+                    dailyPlan.completedCount
                 )
-                drillFocus = context.getString(R.string.ai_coach_local_slow_drill)
                 suggestedConfig = activeConfig.copy(
                     id = "ai_coach_${System.currentTimeMillis()}",
                     name = context.getString(R.string.ai_coach_local_slow_name),
@@ -399,14 +443,23 @@ object LocalAiFallbackEngine {
             }
             else -> {
                 headline = context.getString(R.string.ai_coach_local_pro_headline)
-                diagnosis = context.getString(
-                    R.string.ai_coach_local_pro_diagnosis,
-                    accuracy,
-                    reaction,
-                    lastDrill.headshots,
-                    lastDrill.bestStreak
+                diagnosis = listOf(
+                    context.getString(
+                        R.string.ai_coach_local_pro_diagnosis,
+                        accuracy,
+                        reaction,
+                        lastDrill.headshots,
+                        lastDrill.bestStreak
+                    ),
+                    trendNote
+                ).filter { it.isNotBlank() }.joinToString(" ")
+                drillFocus = context.getString(
+                    R.string.ai_coach_local_plan_focus_format,
+                    nextModeLabel,
+                    nextDiffLabel,
+                    nextDrill.targetScoreGoal,
+                    dailyPlan.completedCount
                 )
-                drillFocus = context.getString(R.string.ai_coach_local_pro_drill)
                 suggestedConfig = activeConfig.copy(
                     id = "ai_coach_${System.currentTimeMillis()}",
                     name = context.getString(R.string.ai_coach_local_pro_name),

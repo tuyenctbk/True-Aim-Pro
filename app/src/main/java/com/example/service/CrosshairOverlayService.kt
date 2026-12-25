@@ -21,67 +21,11 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.RotateRight
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Opacity
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.ZoomOutMap
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -100,7 +44,6 @@ import com.example.model.CrosshairConfig
 import com.example.model.PredefinedCrosshairCatalog
 import com.example.ui.components.CrosshairView
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.theme.NeonGreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -110,6 +53,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner, SensorEventListener {
@@ -126,6 +71,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
     private var isProximityHidden = false
     private var isShakeHidden = false
     private var shakeRestoreJob: Job? = null
+    private var autoMinimizeJob: Job? = null
     private var dynamicOpacityFactor = MutableStateFlow(1f)
     private var currentActiveConfig: CrosshairConfig? = null
 
@@ -139,9 +85,13 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
     private var quickToggleParams: WindowManager.LayoutParams? = null
 
     private val isCrosshairVisibleState = mutableStateOf(true)
+    private val isQuickPillMinimizedState = mutableStateOf(false)
+    private val isQuickPillDockedRightState = mutableStateOf(false)
     private var isCalibrateMode = false
+
     private var lastNotifiedReticleTitle: String? = null
     private var lastNotifiedVisibility: Boolean? = null
+    private var lastNotifiedLocked: Boolean? = null
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -161,6 +111,9 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         const val ACTION_STOP = "ACTION_STOP_OVERLAY"
         const val ACTION_TOGGLE_VISIBILITY = "ACTION_TOGGLE_VISIBILITY"
         const val ACTION_TOGGLE_CALIBRATE = "ACTION_TOGGLE_CALIBRATE"
+        const val ACTION_TOGGLE_LOCK = "ACTION_TOGGLE_HUD_LOCK"
+
+        private const val AUTO_MINIMIZE_DELAY_MS = 3_500L
 
         @Volatile
         var isServiceRunning: Boolean = false
@@ -195,6 +148,14 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                 context.startService(intent)
             }
         }
+
+        fun toggleHudLock(context: Context) {
+            if (!isServiceRunning || !Settings.canDrawOverlays(context)) return
+            val intent = Intent(context, CrosshairOverlayService::class.java).apply {
+                action = ACTION_TOGGLE_LOCK
+            }
+            context.startService(intent)
+        }
     }
 
     override fun onCreate() {
@@ -207,6 +168,8 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         repository = CrosshairRepository.getInstance(applicationContext)
         eventTracker = AppEventTracker.getInstance(applicationContext)
+
+        isQuickPillDockedRightState.value = repository.hudPreferences.value.quickPillDockedRight
 
         createNotificationChannel()
         startForegroundCompat(buildNotification(repository.activeConfig.value))
@@ -223,12 +186,15 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
 
         showCrosshairOverlay()
         showQuickToggleFloatingWidget()
+        scheduleAutoMinimizeIfEligible()
+        CrosshairTileService.requestTileRefresh(this)
 
         serviceScope.launch {
             repository.activeConfig.collectLatest { config ->
                 currentActiveConfig = config
                 updateCrosshairPosition(config)
                 updateNotificationIfChanged(config)
+                CrosshairTileService.requestTileRefresh(this@CrosshairOverlayService)
             }
         }
 
@@ -245,6 +211,26 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                 if (!stats.autoLightOpacityEnabled) {
                     dynamicOpacityFactor.value = 1f
                 }
+            }
+        }
+
+        serviceScope.launch {
+            repository.hudPreferences.collectLatest { hudPrefs ->
+                isQuickPillDockedRightState.value = hudPrefs.quickPillDockedRight
+                if (hudPrefs.isHudLocked) {
+                    if (isCalibrateMode) {
+                        isCalibrateMode = false
+                        hideCalibrateWidget()
+                    }
+                    autoMinimizeJob?.cancel()
+                    isQuickPillMinimizedState.value = true
+                } else if (!hudPrefs.autoMinimizeEnabled) {
+                    autoMinimizeJob?.cancel()
+                    isQuickPillMinimizedState.value = false
+                } else if (!isQuickPillMinimizedState.value) {
+                    scheduleAutoMinimizeIfEligible()
+                }
+                updateNotificationIfChanged(repository.activeConfig.value)
             }
         }
     }
@@ -342,6 +328,74 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         crosshairView?.visibility = if (effectiveVisible) View.VISIBLE else View.GONE
     }
 
+    private fun scheduleAutoMinimizeIfEligible() {
+        autoMinimizeJob?.cancel()
+        val hudPrefs = repository.hudPreferences.value
+        if (!hudPrefs.autoMinimizeEnabled || hudPrefs.isHudLocked || isCalibrateMode) {
+            return
+        }
+        autoMinimizeJob = serviceScope.launch {
+            delay(AUTO_MINIMIZE_DELAY_MS)
+            val latest = repository.hudPreferences.value
+            if (latest.autoMinimizeEnabled && !latest.isHudLocked && !isCalibrateMode) {
+                isQuickPillMinimizedState.value = true
+                snapQuickPillToDockEdge(latest.quickPillDockedRight)
+            }
+        }
+    }
+
+    private fun expandQuickPillAndResetTimer() {
+        if (repository.hudPreferences.value.isHudLocked) return
+        isQuickPillMinimizedState.value = false
+        scheduleAutoMinimizeIfEligible()
+    }
+
+    private fun engageHudMatchLock() {
+        autoMinimizeJob?.cancel()
+        if (isCalibrateMode) {
+            isCalibrateMode = false
+            hideCalibrateWidget()
+        }
+        repository.setHudLocked(true)
+        isQuickPillMinimizedState.value = true
+        snapQuickPillToDockEdge(repository.hudPreferences.value.quickPillDockedRight)
+        updateNotification(repository.activeConfig.value)
+    }
+
+    private fun unlockHudMatchMode() {
+        repository.setHudLocked(false)
+        isQuickPillMinimizedState.value = false
+        scheduleAutoMinimizeIfEligible()
+        updateNotification(repository.activeConfig.value)
+    }
+
+    private fun getDisplayBoundsPx(): Pair<Int, Int> {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = windowManager.currentWindowMetrics.bounds
+            bounds.width().coerceAtLeast(320) to bounds.height().coerceAtLeast(320)
+        } else {
+            val dm = resources.displayMetrics
+            dm.widthPixels.coerceAtLeast(320) to dm.heightPixels.coerceAtLeast(320)
+        }
+    }
+
+    private fun dpToPx(dp: Float): Int = (dp * resources.displayMetrics.density).roundToInt()
+
+    private fun snapQuickPillToDockEdge(dockRight: Boolean) {
+        val view = quickToggleView ?: return
+        val params = quickToggleParams ?: return
+        val (_, screenH) = getDisplayBoundsPx()
+        val viewH = view.height.takeIf { it > 0 } ?: dpToPx(48f)
+        val clampedY = params.y.coerceIn(dpToPx(24f), (screenH - viewH - dpToPx(24f)).coerceAtLeast(dpToPx(24f)))
+
+        params.gravity = Gravity.TOP or if (dockRight) Gravity.END else Gravity.START
+        params.x = 0
+        params.y = clampedY
+        isQuickPillDockedRightState.value = dockRight
+        repository.saveQuickPillPosition(dockRight, clampedY)
+        runCatching { windowManager.updateViewLayout(view, params) }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!Settings.canDrawOverlays(this)) {
             stopSelf()
@@ -362,24 +416,43 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
             }
 
             ACTION_TOGGLE_CALIBRATE -> {
-                isCalibrateMode = !isCalibrateMode
-                eventTracker.logEvent(
-                    AppEventType.OVERLAY_CALIBRATION_TOGGLED,
-                    "overlay",
-                    mapOf("enabled" to isCalibrateMode)
-                )
-                if (isCalibrateMode) {
-                    showCalibrateWidget()
+                if (repository.hudPreferences.value.isHudLocked) {
+                    repository.setHudLocked(false)
+                }
+                toggleCalibrationPanel()
+            }
+
+            ACTION_TOGGLE_LOCK -> {
+                if (repository.hudPreferences.value.isHudLocked) {
+                    unlockHudMatchMode()
                 } else {
-                    hideCalibrateWidget()
+                    engageHudMatchLock()
                 }
             }
 
             else -> {
                 repository.setOverlayActive(true)
+                CrosshairTileService.requestTileRefresh(this)
             }
         }
         return START_STICKY
+    }
+
+    private fun toggleCalibrationPanel() {
+        isCalibrateMode = !isCalibrateMode
+        eventTracker.logEvent(
+            AppEventType.OVERLAY_CALIBRATION_TOGGLED,
+            "overlay",
+            mapOf("enabled" to isCalibrateMode)
+        )
+        if (isCalibrateMode) {
+            autoMinimizeJob?.cancel()
+            isQuickPillMinimizedState.value = false
+            showCalibrateWidget()
+        } else {
+            hideCalibrateWidget()
+            scheduleAutoMinimizeIfEligible()
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -389,6 +462,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         isServiceRunning = false
         sensorManager?.unregisterListener(this)
         shakeRestoreJob?.cancel()
+        autoMinimizeJob?.cancel()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
@@ -401,6 +475,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         quickToggleView = null
 
         repository.setOverlayActive(false)
+        CrosshairTileService.requestTileRefresh(this)
         serviceScope.cancel()
     }
 
@@ -440,15 +515,21 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val calibrateIntent = Intent(this, CrosshairOverlayService::class.java).apply {
-            action = ACTION_TOGGLE_CALIBRATE
+        val isLocked = repository.hudPreferences.value.isHudLocked
+        val middleActionIntent = Intent(this, CrosshairOverlayService::class.java).apply {
+            action = if (isLocked) ACTION_TOGGLE_LOCK else ACTION_TOGGLE_CALIBRATE
         }
-        val calibratePending = PendingIntent.getService(
+        val middleActionPending = PendingIntent.getService(
             this,
             2,
-            calibrateIntent,
+            middleActionIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val middleActionLabel = if (isLocked) {
+            getString(R.string.notification_unlock_hud)
+        } else {
+            getString(R.string.notification_calibrate)
+        }
 
         val stopIntent = Intent(this, CrosshairOverlayService::class.java).apply {
             action = ACTION_STOP
@@ -466,27 +547,39 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
             getString(R.string.notification_show_hud)
         }
 
-        val reticleTitle = com.example.model.PredefinedCrosshairCatalog.resolveDisplayName(this, config)
+        val reticleTitle = PredefinedCrosshairCatalog.resolveDisplayName(this, config)
         lastNotifiedReticleTitle = reticleTitle
         lastNotifiedVisibility = isCrosshairVisibleState.value
+        lastNotifiedLocked = isLocked
+
+        val contentText = if (isLocked) {
+            getString(R.string.notification_active_reticle_locked, reticleTitle)
+        } else {
+            getString(R.string.notification_active_reticle, reticleTitle)
+        }
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.notification_active_title, getString(R.string.app_name)))
-            .setContentText(getString(R.string.notification_active_reticle, reticleTitle))
+            .setContentText(contentText)
             .setSmallIcon(R.drawable.ic_stat_crosshair)
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(openPending)
             .addAction(0, visibilityActionText, toggleVisPending)
-            .addAction(0, getString(R.string.notification_calibrate), calibratePending)
+            .addAction(0, middleActionLabel, middleActionPending)
             .addAction(0, getString(R.string.notification_exit), stopPending)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
     }
 
     private fun updateNotificationIfChanged(config: CrosshairConfig) {
-        val reticleTitle = com.example.model.PredefinedCrosshairCatalog.resolveDisplayName(this, config)
+        val reticleTitle = PredefinedCrosshairCatalog.resolveDisplayName(this, config)
         val visible = isCrosshairVisibleState.value
-        if (reticleTitle == lastNotifiedReticleTitle && visible == lastNotifiedVisibility) return
+        val locked = repository.hudPreferences.value.isHudLocked
+        if (reticleTitle == lastNotifiedReticleTitle &&
+            visible == lastNotifiedVisibility &&
+            locked == lastNotifiedLocked
+        ) return
         updateNotification(config)
     }
 
@@ -559,6 +652,10 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
     private fun showCalibrateWidget() {
         if (calibrateView != null) return
 
+        val (screenW, screenH) = getDisplayBoundsPx()
+        val initialX = (screenW - dpToPx(248f)).coerceAtLeast(dpToPx(16f))
+        val initialY = (screenH - dpToPx(430f)).coerceAtLeast(dpToPx(64f))
+
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -567,23 +664,144 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.BOTTOM or Gravity.END
-            x = 32
-            y = 120
+            gravity = Gravity.TOP or Gravity.START
+            x = initialX
+            y = initialY
         }
 
-        val view = ComposeView(this).apply {
+        // Top header bar (excluding the right-side close button) is draggable so sliders never conflict with dragging
+        val dragHeaderHeightPx = dpToPx(58f)
+        val closeButtonExcludePx = dpToPx(56f)
+
+        val frameLayout = object : FrameLayout(this) {
+            private var initialParamX = 0
+            private var initialParamY = 0
+            private var initialTouchX = 0f
+            private var initialTouchY = 0f
+            private var canDrag = false
+            private var isDragging = false
+
+            override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean {
+                ev ?: return false
+                when (ev.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        val inHeaderDragZone = ev.y <= dragHeaderHeightPx && ev.x <= (width - closeButtonExcludePx)
+                        canDrag = inHeaderDragZone
+                        if (canDrag) {
+                            initialParamX = params.x
+                            initialParamY = params.y
+                            initialTouchX = ev.rawX
+                            initialTouchY = ev.rawY
+                            isDragging = false
+                        }
+                    }
+
+                    MotionEvent.ACTION_MOVE -> {
+                        if (canDrag) {
+                            val dx = abs(ev.rawX - initialTouchX)
+                            val dy = abs(ev.rawY - initialTouchY)
+                            if (dx > 10f || dy > 10f) {
+                                isDragging = true
+                                return true
+                            }
+                        }
+                    }
+
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        canDrag = false
+                        isDragging = false
+                    }
+                }
+                return super.onInterceptTouchEvent(ev)
+            }
+
+            override fun onTouchEvent(event: MotionEvent?): Boolean {
+                event ?: return false
+                when (event.action) {
+                    MotionEvent.ACTION_MOVE -> {
+                        if (isDragging) {
+                            val (sw, sh) = getDisplayBoundsPx()
+                            val maxX = (sw - width).coerceAtLeast(0)
+                            val maxY = (sh - height).coerceAtLeast(0)
+                            params.x = (initialParamX + (event.rawX - initialTouchX).toInt()).coerceIn(0, maxX)
+                            params.y = (initialParamY + (event.rawY - initialTouchY).toInt()).coerceIn(dpToPx(24f), maxY)
+                            runCatching { windowManager.updateViewLayout(this, params) }
+                            return true
+                        }
+                    }
+
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        if (isDragging) {
+                            isDragging = false
+                            canDrag = false
+                            if (repository.hudPreferences.value.edgeSnapEnabled) {
+                                val (sw, sh) = getDisplayBoundsPx()
+                                val margin = dpToPx(12f)
+                                val center = params.x + (width / 2)
+                                val snapRight = center >= sw / 2
+                                params.x = if (snapRight) {
+                                    (sw - width - margin).coerceAtLeast(0)
+                                } else {
+                                    margin
+                                }
+                                val maxY = (sh - height - dpToPx(24f)).coerceAtLeast(dpToPx(24f))
+                                params.y = params.y.coerceIn(dpToPx(24f), maxY)
+                                runCatching { windowManager.updateViewLayout(this, params) }
+                            }
+                            return true
+                        }
+                    }
+                }
+                return super.onTouchEvent(event)
+            }
+        }
+
+        val composeView = ComposeView(this).apply {
             setViewTreeLifecycleOwner(this@CrosshairOverlayService)
             setViewTreeSavedStateRegistryOwner(this@CrosshairOverlayService)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val config by repository.activeConfig.collectAsState()
                 val savedPresets by repository.savedPresets.collectAsState()
+                val gameLoadouts by repository.gameLoadouts.collectAsState()
+                val activeLoadoutId by repository.activeLoadoutId.collectAsState()
+                val activeWeaponClass by repository.activeWeaponClass.collectAsState()
+                val activeLoadout = gameLoadouts.firstOrNull { it.id == activeLoadoutId } ?: gameLoadouts.firstOrNull()
                 val isDark by repository.isDarkMode.collectAsState()
                 MyApplicationTheme(darkTheme = isDark) {
                     CalibrateFloatingWidget(
                         config = config,
                         savedPresets = savedPresets,
+                        activeLoadout = activeLoadout,
+                        hasMultipleLoadouts = gameLoadouts.size > 1,
+                        activeWeaponClass = activeWeaponClass,
+                        onSelectWeapon = { weapon ->
+                            repository.selectWeaponSlot(weapon)?.let { equipped ->
+                                eventTracker.logEvent(
+                                    AppEventType.PRESET_EQUIPPED,
+                                    "overlay",
+                                    mapOf(
+                                        "loadout_game" to (activeLoadout?.gameName ?: ""),
+                                        "weapon_class" to weapon.name,
+                                        "style" to equipped.style.name,
+                                        "source" to "hud_weapon_bar"
+                                    )
+                                )
+                            }
+                        },
+                        onCycleGameLoadout = { step ->
+                            repository.cycleGameLoadout(step)?.let { switched ->
+                                eventTracker.logEvent(
+                                    AppEventType.PRESET_EQUIPPED,
+                                    "overlay",
+                                    mapOf(
+                                        "loadout_game" to switched.gameName,
+                                        "weapon_class" to repository.activeWeaponClass.value.name,
+                                        "source" to "hud_game_cycle"
+                                    )
+                                )
+                            }
+                        },
                         onSelectPreset = { preset ->
                             repository.updateActiveConfig(preset)
                             eventTracker.logEvent(
@@ -611,20 +829,25 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                         onRotationChange = { newRotation ->
                             repository.updateActiveConfig(config.copy(rotationDeg = newRotation.coerceIn(0f, 360f)))
                         },
+                        onLockHud = {
+                            engageHudMatchLock()
+                        },
                         onClose = {
                             isCalibrateMode = false
                             hideCalibrateWidget()
+                            scheduleAutoMinimizeIfEligible()
                         }
                     )
                 }
             }
         }
+        frameLayout.addView(composeView)
 
-        calibrateView = view
+        calibrateView = frameLayout
         calibrateParams = params
 
         runCatching {
-            windowManager.addView(view, params)
+            windowManager.addView(frameLayout, params)
         }
     }
 
@@ -637,6 +860,10 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
     private fun showQuickToggleFloatingWidget() {
         if (quickToggleView != null) return
 
+        val hudPrefs = repository.hudPreferences.value
+        val dockedRight = hudPrefs.quickPillDockedRight
+        isQuickPillDockedRightState.value = dockedRight
+
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -645,35 +872,51 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = 24
-            y = 260
+            gravity = Gravity.TOP or if (dockedRight) Gravity.END else Gravity.START
+            x = if (hudPrefs.edgeSnapEnabled) 0 else dpToPx(12f)
+            y = hudPrefs.quickPillY.coerceAtLeast(dpToPx(24f))
         }
 
         val frameLayout = object : FrameLayout(this) {
-            private var initialX = 0
-            private var initialY = 0
+            private var startLeftX = 0
+            private var startTopY = 0
             private var initialTouchX = 0f
             private var initialTouchY = 0f
             private var isDragging = false
 
             override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean {
                 ev ?: return false
+                // In Match Lock Mode, dragging is disabled so mid-gunfight swipes never move the edge tab
+                if (repository.hudPreferences.value.isHudLocked) {
+                    return false
+                }
                 when (ev.action) {
                     MotionEvent.ACTION_DOWN -> {
-                        initialX = params.x
-                        initialY = params.y
+                        val (sw, _) = getDisplayBoundsPx()
+                        val isEndGravity = (params.gravity and Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.END
+                        startLeftX = if (isEndGravity) (sw - width - params.x).coerceAtLeast(0) else params.x
+                        startTopY = params.y
                         initialTouchX = ev.rawX
                         initialTouchY = ev.rawY
                         isDragging = false
                     }
+
                     MotionEvent.ACTION_MOVE -> {
-                        val dx = Math.abs(ev.rawX - initialTouchX)
-                        val dy = Math.abs(ev.rawY - initialTouchY)
+                        val dx = abs(ev.rawX - initialTouchX)
+                        val dy = abs(ev.rawY - initialTouchY)
                         if (dx > 12f || dy > 12f) {
                             isDragging = true
+                            // Normalize to TOP|START during active drag for direct 1:1 finger tracking
+                            params.gravity = Gravity.TOP or Gravity.START
+                            params.x = startLeftX
+                            params.y = startTopY
+                            autoMinimizeJob?.cancel()
                             return true
                         }
+                    }
+
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        isDragging = false
                     }
                 }
                 return super.onInterceptTouchEvent(ev)
@@ -684,15 +927,36 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                 when (event.action) {
                     MotionEvent.ACTION_MOVE -> {
                         if (isDragging) {
-                            params.x = initialX + (event.rawX - initialTouchX).toInt()
-                            params.y = initialY + (event.rawY - initialTouchY).toInt()
+                            val (sw, sh) = getDisplayBoundsPx()
+                            val maxX = (sw - width).coerceAtLeast(0)
+                            val maxY = (sh - height - dpToPx(24f)).coerceAtLeast(dpToPx(24f))
+                            params.x = (startLeftX + (event.rawX - initialTouchX).toInt()).coerceIn(0, maxX)
+                            params.y = (startTopY + (event.rawY - initialTouchY).toInt()).coerceIn(dpToPx(24f), maxY)
                             runCatching { windowManager.updateViewLayout(this, params) }
                             return true
                         }
                     }
-                    MotionEvent.ACTION_UP -> {
+
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         if (isDragging) {
                             isDragging = false
+                            val (sw, sh) = getDisplayBoundsPx()
+                            val center = params.x + (width / 2)
+                            val snapRight = center >= sw / 2
+                            val maxY = (sh - height - dpToPx(24f)).coerceAtLeast(dpToPx(24f))
+                            val clampedY = params.y.coerceIn(dpToPx(24f), maxY)
+
+                            if (repository.hudPreferences.value.edgeSnapEnabled) {
+                                params.gravity = Gravity.TOP or if (snapRight) Gravity.END else Gravity.START
+                                params.x = 0
+                                params.y = clampedY
+                            } else {
+                                params.y = clampedY
+                            }
+                            isQuickPillDockedRightState.value = snapRight
+                            repository.saveQuickPillPosition(snapRight, clampedY)
+                            runCatching { windowManager.updateViewLayout(this, params) }
+                            scheduleAutoMinimizeIfEligible()
                             return true
                         }
                     }
@@ -707,16 +971,48 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val isVisible = isCrosshairVisibleState.value
+                val isMinimized = isQuickPillMinimizedState.value
+                val isDockedRight = isQuickPillDockedRightState.value
+                val hudPrefsState by repository.hudPreferences.collectAsState()
                 val savedPresets by repository.savedPresets.collectAsState()
+                val gameLoadouts by repository.gameLoadouts.collectAsState()
+                val activeLoadoutId by repository.activeLoadoutId.collectAsState()
+                val activeWeaponClass by repository.activeWeaponClass.collectAsState()
+                val activeLoadout = gameLoadouts.firstOrNull { it.id == activeLoadoutId } ?: gameLoadouts.firstOrNull()
+                val activeWeaponColorHex = activeLoadout?.configFor(activeWeaponClass)?.primaryColorHex
+                    ?: repository.activeConfig.value.primaryColorHex
                 val isDark by repository.isDarkMode.collectAsState()
                 MyApplicationTheme(darkTheme = isDark) {
                     PersistentFloatingQuickToggle(
                         isCrosshairVisible = isVisible,
                         hasCustomPresets = savedPresets.isNotEmpty(),
+                        activeWeaponClass = activeWeaponClass,
+                        activeWeaponColorHex = activeWeaponColorHex,
+                        isMinimized = isMinimized,
+                        isLocked = hudPrefsState.isHudLocked,
+                        dockedRight = isDockedRight,
+                        onExpand = {
+                            expandQuickPillAndResetTimer()
+                        },
                         onToggle = {
                             isCrosshairVisibleState.value = !isCrosshairVisibleState.value
                             updateEffectiveVisibility()
                             updateNotification(repository.activeConfig.value)
+                            scheduleAutoMinimizeIfEligible()
+                        },
+                        onCycleWeapon = {
+                            repository.cycleNextWeaponSlot()?.let { nextWeapon ->
+                                eventTracker.logEvent(
+                                    AppEventType.PRESET_EQUIPPED,
+                                    "overlay",
+                                    mapOf(
+                                        "loadout_game" to (activeLoadout?.gameName ?: ""),
+                                        "weapon_class" to nextWeapon.name,
+                                        "source" to "hud_pill_weapon_cycle"
+                                    )
+                                )
+                            }
+                            scheduleAutoMinimizeIfEligible()
                         },
                         onCyclePreset = {
                             repository.switchToNextCustomPreset()?.let { switched ->
@@ -726,19 +1022,16 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                                     mapOf("preset_name" to switched.name, "style" to switched.style.name, "source" to "hud_quick_cycle")
                                 )
                             }
+                            scheduleAutoMinimizeIfEligible()
                         },
                         onToggleControls = {
-                            isCalibrateMode = !isCalibrateMode
-                            eventTracker.logEvent(
-                                AppEventType.OVERLAY_CALIBRATION_TOGGLED,
-                                "overlay",
-                                mapOf("enabled" to isCalibrateMode)
-                            )
-                            if (isCalibrateMode) {
-                                showCalibrateWidget()
-                            } else {
-                                hideCalibrateWidget()
-                            }
+                            toggleCalibrationPanel()
+                        },
+                        onLockHud = {
+                            engageHudMatchLock()
+                        },
+                        onUnlockHud = {
+                            unlockHudMatchMode()
                         }
                     )
                 }
@@ -752,412 +1045,5 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         runCatching {
             windowManager.addView(frameLayout, params)
         }
-    }
-}
-
-@Composable
-private fun PersistentFloatingQuickToggle(
-    isCrosshairVisible: Boolean,
-    hasCustomPresets: Boolean,
-    onToggle: () -> Unit,
-    onCyclePreset: () -> Unit,
-    onToggleControls: () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-        border = BorderStroke(
-            1.5.dp,
-            if (isCrosshairVisible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-        ),
-        shadowElevation = 6.dp
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                modifier = Modifier
-                    .clickable { onToggle() }
-                    .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(if (isCrosshairVisible) NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Icon(
-                    imageVector = if (isCrosshairVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                    contentDescription = stringResource(R.string.cd_quick_toggle_hud),
-                    tint = if (isCrosshairVisible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = if (isCrosshairVisible) stringResource(R.string.hud_on) else stringResource(R.string.hud_off),
-                    color = if (isCrosshairVisible) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .width(1.dp)
-                    .height(18.dp)
-                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
-            )
-
-            Box(
-                modifier = Modifier
-                    .clickable { onToggleControls() }
-                    .padding(horizontal = 9.dp, vertical = 8.dp)
-                    .testTag("hud_quick_tune_btn"),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Tune,
-                    contentDescription = stringResource(R.string.cd_calibrate_hud_toggle),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-
-            if (hasCustomPresets) {
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .height(18.dp)
-                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
-                )
-
-                Box(
-                    modifier = Modifier
-                        .clickable { onCyclePreset() }
-                        .padding(horizontal = 9.dp, vertical = 8.dp)
-                        .testTag("hud_quick_cycle_preset_btn"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.SwapHoriz,
-                        contentDescription = stringResource(R.string.cd_quick_switch_preset),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CalibrateFloatingWidget(
-    config: CrosshairConfig,
-    savedPresets: List<CrosshairConfig>,
-    onSelectPreset: (CrosshairConfig) -> Unit,
-    onNudge: (dx: Int, dy: Int) -> Unit,
-    onReset: () -> Unit,
-    onScaleChange: (Float) -> Unit,
-    onOpacityChange: (Float) -> Unit,
-    onRotationChange: (Float) -> Unit,
-    onClose: () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = 10.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.width(188.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.CenterFocusStrong,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.hud_offset_compact, config.offsetX, config.offsetY),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                IconButton(
-                    onClick = onClose,
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.cd_close_hud),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            MiniNudgeButton(icon = Icons.Default.KeyboardArrowUp) { onNudge(0, -1) }
-            Spacer(modifier = Modifier.height(4.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                MiniNudgeButton(icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft) { onNudge(-1, 0) }
-                IconButton(
-                    onClick = onReset,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.RestartAlt,
-                        contentDescription = stringResource(R.string.cd_reset_center),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-                MiniNudgeButton(icon = Icons.AutoMirrored.Filled.KeyboardArrowRight) { onNudge(1, 0) }
-            }
-            Spacer(modifier = Modifier.height(4.dp))
-            MiniNudgeButton(icon = Icons.Default.KeyboardArrowDown) { onNudge(0, 1) }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.width(188.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ZoomOutMap,
-                    contentDescription = stringResource(R.string.overlay_scale_label),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Slider(
-                    value = config.sizeDp.coerceIn(14f, 90f),
-                    onValueChange = onScaleChange,
-                    valueRange = 14f..90f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = MaterialTheme.colorScheme.primary,
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.outline
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("hud_scale_slider")
-                )
-                Text(
-                    text = stringResource(R.string.unit_dp_int, config.sizeDp.toInt()),
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.width(188.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Opacity,
-                    contentDescription = stringResource(R.string.overlay_opacity_label),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Slider(
-                    value = config.opacity.coerceIn(0.10f, 1.00f),
-                    onValueChange = onOpacityChange,
-                    valueRange = 0.10f..1.00f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = MaterialTheme.colorScheme.primary,
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.outline
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("hud_opacity_slider")
-                )
-                Text(
-                    text = stringResource(
-                        R.string.percent_format,
-                        (config.opacity.coerceIn(0.10f, 1.00f) * 100).toInt()
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.width(188.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.RotateRight,
-                    contentDescription = stringResource(R.string.overlay_rotation_label),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Slider(
-                    value = config.rotationDeg.coerceIn(0f, 360f),
-                    onValueChange = onRotationChange,
-                    valueRange = 0f..360f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = MaterialTheme.colorScheme.primary,
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.outline
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("hud_rotation_slider")
-                )
-                Text(
-                    text = stringResource(R.string.unit_deg_int, config.rotationDeg.toInt()),
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            if (savedPresets.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Column(modifier = Modifier.width(188.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Bookmark,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.hud_presets_label),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.6.sp
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(5.dp))
-                    Row(
-                        modifier = Modifier
-                            .width(188.dp)
-                            .horizontalScroll(rememberScrollState())
-                            .testTag("hud_presets_quick_row"),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        savedPresets.forEach { preset ->
-                            val isSelected = config.id == preset.id
-                            val context = LocalContext.current
-                            val displayName = PredefinedCrosshairCatalog.resolveDisplayName(context, preset)
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(
-                                        if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                                        else MaterialTheme.colorScheme.surfaceContainer
-                                    )
-                                    .border(
-                                        1.dp,
-                                        if (isSelected) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.outline,
-                                        RoundedCornerShape(10.dp)
-                                    )
-                                    .clickable { onSelectPreset(preset) }
-                                    .padding(horizontal = 8.dp, vertical = 5.dp)
-                                    .testTag("hud_preset_chip_${preset.id}"),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(preset.primaryColorHex or 0xFF000000L))
-                                        .border(0.6.dp, Color.White.copy(alpha = 0.5f), CircleShape)
-                                )
-                                Text(
-                                    text = displayName,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
-                                    else MaterialTheme.colorScheme.onSurface,
-                                    fontSize = 10.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = onClose,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier
-                    .width(164.dp)
-                    .height(36.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Lock,
-                    contentDescription = stringResource(R.string.cd_lock_position),
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = stringResource(R.string.btn_lock_position),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MiniNudgeButton(
-    icon: ImageVector,
-    onClick: () -> Unit
-) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(38.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = stringResource(R.string.cd_nudge_aim),
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(20.dp)
-        )
     }
 }

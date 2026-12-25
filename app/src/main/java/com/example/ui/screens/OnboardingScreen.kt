@@ -138,7 +138,7 @@ fun OnboardingScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_trueaim_app_icon_1795534801161),
+                    painter = painterResource(id = R.drawable.ic_launcher_art_v3),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier

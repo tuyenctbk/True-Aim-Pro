@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
+import com.example.data.AimProgressSummary
 import com.example.data.UsageStats
 import com.example.data.ai.AiArchitectResult
 import com.example.data.ai.AiCoachResult
@@ -72,7 +73,8 @@ class AiLabViewModel(application: Application) : AndroidViewModel(application) {
         val difficulty: AimDifficulty,
         val usageStats: UsageStats,
         val summary: AnalyticsSummary,
-        val activeConfig: CrosshairConfig
+        val activeConfig: CrosshairConfig,
+        val progressSummary: AimProgressSummary
     )
 
     fun selectTool(index: Int) {
@@ -270,9 +272,10 @@ class AiLabViewModel(application: Application) : AndroidViewModel(application) {
         usageStats: UsageStats,
         summary: AnalyticsSummary,
         activeConfig: CrosshairConfig,
+        progressSummary: AimProgressSummary = AimProgressSummary(),
         forceEcoLite: Boolean = false
     ) {
-        lastCoachInputs = CoachInputs(lastDrill, difficulty, usageStats, summary, activeConfig)
+        lastCoachInputs = CoachInputs(lastDrill, difficulty, usageStats, summary, activeConfig, progressSummary)
         val plannedTier = resolvePlannedTier(forceEcoLite)
         _coachState.value = AiTaskState.Loading(plannedTier)
 
@@ -284,6 +287,7 @@ class AiLabViewModel(application: Application) : AndroidViewModel(application) {
                 usageStats = usageStats,
                 summary = summary,
                 activeConfig = activeConfig,
+                progressSummary = progressSummary,
                 forceEcoLite = forceEcoLite
             )
             _coachState.value = result
@@ -308,6 +312,7 @@ class AiLabViewModel(application: Application) : AndroidViewModel(application) {
             usageStats = inputs.usageStats,
             summary = inputs.summary,
             activeConfig = inputs.activeConfig,
+            progressSummary = inputs.progressSummary,
             forceEcoLite = true
         )
     }
@@ -317,16 +322,18 @@ class AiLabViewModel(application: Application) : AndroidViewModel(application) {
         difficulty: AimDifficulty,
         usageStats: UsageStats,
         summary: AnalyticsSummary,
-        activeConfig: CrosshairConfig
+        activeConfig: CrosshairConfig,
+        progressSummary: AimProgressSummary = AimProgressSummary()
     ) {
         coachJob?.cancel()
-        lastCoachInputs = CoachInputs(lastDrill, difficulty, usageStats, summary, activeConfig)
+        lastCoachInputs = CoachInputs(lastDrill, difficulty, usageStats, summary, activeConfig, progressSummary)
         val local = aiRepository.generateAimCoachingLocally(
             lastDrill = lastDrill,
             difficulty = difficulty,
             usageStats = usageStats,
             summary = summary,
-            activeConfig = activeConfig
+            activeConfig = activeConfig,
+            progressSummary = progressSummary
         )
         _coachState.value = AiTaskState.Success(local)
         eventTracker.logEvent(

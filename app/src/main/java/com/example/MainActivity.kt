@@ -99,11 +99,12 @@ import com.example.data.engagement.SmartPopupProposal
 import com.example.ui.AiLabViewModel
 import com.example.ui.CrosshairViewModel
 import com.example.ui.components.DeletePresetConfirmDialog
-import com.example.ui.components.ImportCrosshairDialog
+import com.example.ui.components.ImportSharePayloadDialog
 import com.example.ui.components.PermissionExplanationDialog
 import com.example.ui.components.RenamePresetDialog
 import com.example.ui.components.SavePresetDialog
-import com.example.ui.components.ShareCrosshairDialog
+import com.example.ui.components.ShareCrosshairCardDialog
+import com.example.ui.components.ShareLoadoutCardDialog
 import com.example.ui.components.SmartRateAppDialog
 import com.example.ui.components.SmartShareAppDialog
 import com.example.ui.components.SmartUpdateAppDialog
@@ -174,6 +175,7 @@ fun CrosshairMainApp(
     val presetFeedbackMessage by viewModel.presetFeedbackMessage.collectAsState()
     val showPermissionDialog by viewModel.showPermissionDialog.collectAsState()
     val showShareDialog by viewModel.showShareDialog.collectAsState()
+    val showShareLoadoutDialog by viewModel.showShareLoadoutDialog.collectAsState()
     val showImportDialog by viewModel.showImportDialog.collectAsState()
     val hasCompletedOnboarding by viewModel.hasCompletedOnboarding.collectAsState()
     val isPermissionGranted by viewModel.isOverlayPermissionGranted.collectAsState()
@@ -435,17 +437,25 @@ fun CrosshairMainApp(
         }
 
         showShareDialog?.let { configToShare ->
-            ShareCrosshairDialog(
+            ShareCrosshairCardDialog(
                 config = configToShare,
-                code = viewModel.encodeCrosshairCode(configToShare),
+                shortCode = viewModel.encodeCrosshairCode(configToShare),
                 onDismiss = { viewModel.closeShareDialog() }
             )
         }
 
+        showShareLoadoutDialog?.let { loadoutToShare ->
+            ShareLoadoutCardDialog(
+                loadout = loadoutToShare,
+                shareCode = viewModel.encodeLoadoutCode(loadoutToShare),
+                onDismiss = { viewModel.closeShareLoadoutDialog() }
+            )
+        }
+
         if (showImportDialog) {
-            ImportCrosshairDialog(
+            ImportSharePayloadDialog(
                 onDismiss = { viewModel.closeImportDialog() },
-                onImport = { code -> viewModel.importCrosshairCode(code) }
+                onImportCode = { rawInput -> viewModel.importAnyCode(rawInput) }
             )
         }
 
@@ -521,7 +531,11 @@ private fun MainSectionHost(
             2 -> AiLabScreen(
                 crosshairViewModel = viewModel,
                 aiViewModel = aiLabViewModel,
-                onNavigateToStudio = { onNavigateToSection(0) }
+                onNavigateToStudio = { onNavigateToSection(0) },
+                onLaunchDrill = { mode, difficulty ->
+                    onNavigateToSection(3)
+                    viewModel.launchRecommendedDrill(mode, difficulty)
+                }
             )
 
             3 -> AimTrainerScreen(
@@ -533,8 +547,13 @@ private fun MainSectionHost(
                         difficulty = viewModel.selectedDifficulty.value,
                         usageStats = viewModel.usageStats.value,
                         summary = viewModel.analyticsSummary.value,
-                        activeConfig = viewModel.activeConfig.value
+                        activeConfig = viewModel.activeConfig.value,
+                        progressSummary = viewModel.aimProgressSummary.value
                     )
+                    onNavigateToSection(2)
+                },
+                onOpenAiCoach = {
+                    aiLabViewModel.selectTool(2)
                     onNavigateToSection(2)
                 }
             )
@@ -578,24 +597,40 @@ fun GamerNavRail(
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_trueaim_app_icon_1795534801161),
+                    painter = painterResource(id = R.drawable.ic_launcher_art_v3),
                     contentDescription = stringResource(R.string.app_name),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                 )
 
                 Spacer(modifier = Modifier.height(22.dp))
 
+                val railPowerBg by animateColorAsState(
+                    targetValue = if (isOverlayActive) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.primaryContainer,
+                    animationSpec = tween(250),
+                    label = "rail_power_bg"
+                )
+                val railPowerScale by animateFloatAsState(
+                    targetValue = if (isOverlayActive) 1.06f else 1f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium
+                    ),
+                    label = "rail_power_scale"
+                )
+
                 Box(
                     modifier = Modifier
                         .size(48.dp)
+                        .graphicsLayer {
+                            scaleX = railPowerScale
+                            scaleY = railPowerScale
+                        }
                         .clip(CircleShape)
-                        .background(
-                            if (isOverlayActive) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.primaryContainer
-                        )
+                        .background(railPowerBg)
                         .clickable { onToggleOverlay() }
                         .tvFocusable(CircleShape, MaterialTheme.colorScheme.primary)
                         .testTag("appbar_quick_toggle_rail"),
@@ -618,6 +653,26 @@ fun GamerNavRail(
                 NavSection.entries.forEachIndexed { index, section ->
                     val isSelected = selectedIndex == index
                     val titleStr = stringResource(section.titleRes)
+                    val railPillBg by animateColorAsState(
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                        else Color.Transparent,
+                        animationSpec = tween(200),
+                        label = "rail_pill_bg_$index"
+                    )
+                    val railIconTint by animateColorAsState(
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        animationSpec = tween(200),
+                        label = "rail_icon_tint_$index"
+                    )
+                    val railIconScale by animateFloatAsState(
+                        targetValue = if (isSelected) 1.12f else 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        ),
+                        label = "rail_icon_scale_$index"
+                    )
 
                     Column(
                         modifier = Modifier
@@ -632,25 +687,25 @@ fun GamerNavRail(
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(RoundedCornerShape(24.dp))
-                                .background(
-                                    if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                                    else Color.Transparent
-                                ),
+                                .background(railPillBg),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = section.icon,
                                 contentDescription = titleStr,
-                                tint = if (isSelected) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(22.dp)
+                                tint = railIconTint,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .graphicsLayer {
+                                        scaleX = railIconScale
+                                        scaleY = railIconScale
+                                    }
                             )
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = titleStr,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = railIconTint,
                             fontSize = 10.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
@@ -717,7 +772,7 @@ fun TopGamerAppBar(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_trueaim_app_icon_1795534801161),
+                    painter = painterResource(id = R.drawable.ic_launcher_art_v3),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier

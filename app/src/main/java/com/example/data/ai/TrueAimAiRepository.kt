@@ -7,11 +7,13 @@ import android.net.NetworkCapabilities
 import android.util.Base64
 import android.util.Log
 import com.example.R
+import com.example.data.AimProgressSummary
 import com.example.data.UsageStats
 import com.example.data.analytics.AnalyticsSummary
 import com.example.model.CrosshairConfig
 import com.example.model.CrosshairStyle
 import com.example.ui.AimDifficulty
+import com.example.ui.AimDrillMode
 import com.example.ui.AimGameStats
 import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
@@ -345,10 +347,15 @@ class TrueAimAiRepository(
         usageStats: UsageStats,
         summary: AnalyticsSummary,
         activeConfig: CrosshairConfig,
+        progressSummary: AimProgressSummary = AimProgressSummary(),
         forceEcoLite: Boolean = false
     ): AiTaskState<AiCoachResult> {
+        val dailyPlan = DailyTrainingPlanBuilder.build(progressSummary)
         val fingerprint = sha256(
-            "coach|${lastDrill.score}|${lastDrill.targetsHit}|${lastDrill.totalTargets}|${lastDrill.avgReactionTimeMs}|${difficulty.name}|${activeConfig.style.name}|${activeConfig.sizeDp}|${activeConfig.gapDp}"
+            "coach|${lastDrill.score}|${lastDrill.targetsHit}|${lastDrill.totalTargets}|${lastDrill.avgReactionTimeMs}|" +
+                "${difficulty.name}|${activeConfig.style.name}|${activeConfig.sizeDp}|${activeConfig.gapDp}|" +
+                "${progressSummary.totalDrillsCompleted}|${progressSummary.dailyStreakDays}|" +
+                "${dailyPlan.completedCount}|${dailyPlan.insight.weakestMode.name}"
         )
         coachCache[fingerprint]?.let { cached ->
             if (System.currentTimeMillis() - cached.timestampMs <= AiModelConfig.DEDUP_CACHE_TTL_MS) {
@@ -394,7 +401,15 @@ class TrueAimAiRepository(
             )
         }
 
-        val coachPrompt = buildCoachPrompt(lastDrill, difficulty, usageStats, summary, activeConfig)
+        val coachPrompt = buildCoachPrompt(
+            lastDrill = lastDrill,
+            difficulty = difficulty,
+            usageStats = usageStats,
+            summary = summary,
+            activeConfig = activeConfig,
+            progressSummary = progressSummary,
+            dailyPlan = dailyPlan
+        )
 
         return try {
             val (jsonText, tierUsed, autoCascaded) = executeCloudJsonWithCascade(
@@ -449,14 +464,16 @@ class TrueAimAiRepository(
         difficulty: AimDifficulty,
         usageStats: UsageStats,
         summary: AnalyticsSummary,
-        activeConfig: CrosshairConfig
+        activeConfig: CrosshairConfig,
+        progressSummary: AimProgressSummary = AimProgressSummary()
     ): AiCoachResult = LocalAiFallbackEngine.coachAimLocally(
         context = appContext,
         lastDrill = lastDrill,
         difficulty = difficulty,
         usageStats = usageStats,
         summary = summary,
-        activeConfig = activeConfig
+        activeConfig = activeConfig,
+        progressSummary = progressSummary
     )
 
     // --- CLOUD EXECUTION WITH AUTO-CASCADE (TIER 1 -> TIER 2) & OPTIONAL BYOK ---
@@ -686,25 +703,56 @@ class TrueAimAiRepository(
         difficulty: AimDifficulty,
         usageStats: UsageStats,
         summary: AnalyticsSummary,
-        activeConfig: CrosshairConfig
+        activeConfig: CrosshairConfig,
+        progressSummary: AimProgressSummary,
+        dailyPlan: DailyTrainingPlan
     ): String {
         val accuracy = if (lastDrill.totalTargets > 0) {
             ((lastDrill.targetsHit.toFloat() / lastDrill.totalTargets.toFloat()) * 100f).roundToInt()
         } else 0
+        val modeBreakdown = AimDrillMode.entries.joinToString("\n") { mode ->
+            val pb = progressSummary.bestByMode[mode.name]
+            if (pb == null || pb.runsCount == 0) {
+                "  * ${mode.name}: untested (0 runs)"
+            } else {
+                "  * ${mode.name}: best=${pb.bestScore} pts, bestAcc=${pb.bestAccuracyPercent}%, fastestRx=${pb.fastestReactionMs} ms, runs=${pb.runsCount}"
+            }
+        }
+        val insight = dailyPlan.insight
+        val scoreDeltaText = insight.scoreDeltaVsPrev?.let { d ->
+            if (d >= 0) "+$d pts vs previous runs" else "$d pts vs previous runs"
+        } ?: "insufficient history"
+        val rxDeltaText = insight.reactionDeltaMs?.let { d ->
+            if (d <= 0) "${d} ms faster vs previous runs" else "+$d ms slower vs previous runs"
+        } ?: "insufficient history"
+        val planStepsText = dailyPlan.drills.joinToString("\n") { step ->
+            val status = if (step.completedToday) "DONE" else "TODO"
+            "  * Step ${step.stepNumber} [${status}] ${step.role.name}: ${step.mode.name} (${step.difficulty.name}) target=${step.targetScoreGoal} pts"
+        }
         return """
             You are an elite esports aim coach for TrueAim Pro.
-            Analyze this player's real telemetry and current reticle, then prescribe a targeted drill focus and 1-tap crosshair geometry optimization.
-            Player Telemetry:
-            - Last Drill Score: ${lastDrill.score} pts (${difficulty.name} difficulty)
-            - Targets Hit: ${lastDrill.targetsHit}/${lastDrill.totalTargets} ($accuracy% accuracy)
+            Analyze this player's full multi-mode drill history, trend deltas, daily training plan progress, and current reticle, then prescribe a sharp personalized diagnosis, targeted drill focus matching their weakest mode, and 1-tap crosshair geometry optimization.
+            Last Drill Telemetry:
+            - Mode: ${lastDrill.drillMode.name}, Difficulty: ${difficulty.name}
+            - Score: ${lastDrill.score} pts, Hits: ${lastDrill.targetsHit}/${lastDrill.totalTargets} ($accuracy% accuracy)
             - Avg Reaction Time: ${lastDrill.avgReactionTimeMs} ms
             - Headshot Crits: ${lastDrill.headshots}, Best Streak: ${lastDrill.bestStreak}x
-            - Lifetime Drills: ${summary.aimDrillsCompleted}, Best Lifetime Score: ${summary.bestAimScore}
+            Full History & Trends (Local Room DB):
+            - Lifetime Drills Saved: ${maxOf(summary.aimDrillsCompleted, progressSummary.totalDrillsCompleted)}, Best Lifetime Score: ${maxOf(summary.bestAimScore, progressSummary.overallBestScore)}
+            - Daily Streak: ${progressSummary.dailyStreakDays} days (trainedToday=${progressSummary.trainedToday})
+            - Recent 5-Run Avg Score: ${insight.recentAvgScore} pts (trend: $scoreDeltaText)
+            - Recent 5-Run Avg Reaction: ${insight.recentAvgReactionMs} ms (trend: $rxDeltaText)
+            - Recent 5-Run Avg Accuracy: ${insight.recentAvgAccuracy}%
+            - Auto-Detected Weakest Mode: ${insight.weakestMode.name} (reason: ${insight.focusReason.name})
+            - Per-Mode Personal Bests:
+$modeBreakdown
+            Daily 3-Drill Training Plan (${dailyPlan.completedCount}/3 completed today):
+$planStepsText
+            Overlay Usage & Active Reticle:
             - Overlay Sessions: ${usageStats.totalSessionsCount}, Total HUD Time: ${usageStats.totalActiveTimeSeconds}s
-            Current Reticle:
             - Style: ${activeConfig.style.name}, Size: ${activeConfig.sizeDp}dp, Thickness: ${activeConfig.thicknessDp}dp, Gap: ${activeConfig.gapDp}dp, CenterDot: ${activeConfig.centerDot}, Outline: ${activeConfig.outlineEnabled}
             Allowed styles: ${validStyleNames().joinToString(", ")}.
-            Return strictly valid JSON matching the schema.
+            Return strictly valid JSON matching the schema. Make diagnosis and drillFocus explicitly reference their weakest mode, trend direction, and daily streak when history is present.
         """.trimIndent()
     }
 

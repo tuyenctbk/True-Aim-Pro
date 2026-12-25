@@ -6,9 +6,14 @@ import com.example.R
 import com.example.data.analytics.AppEventTracker
 import com.example.data.analytics.AppEventType
 import com.example.data.room.AppDatabase
+import com.example.data.room.GameLoadoutEntity
 import com.example.data.room.PresetEntity
 import com.example.model.CrosshairConfig
 import com.example.model.CrosshairStyle
+import com.example.model.GameLoadoutProfile
+import com.example.model.StarterGameLoadouts
+import com.example.model.WeaponClass
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,6 +36,14 @@ data class UsageStats(
     val proximityAutoHideEnabled: Boolean = true
 )
 
+data class HudPreferences(
+    val autoMinimizeEnabled: Boolean = true,
+    val edgeSnapEnabled: Boolean = true,
+    val isHudLocked: Boolean = false,
+    val quickPillDockedRight: Boolean = false,
+    val quickPillY: Int = 260
+)
+
 class CrosshairRepository private constructor(context: Context) {
 
     private val appContext = context.applicationContext
@@ -39,11 +52,14 @@ class CrosshairRepository private constructor(context: Context) {
 
     private val database = AppDatabase.getDatabase(appContext)
     private val presetDao = database.presetDao()
+    private val gameLoadoutDao = database.gameLoadoutDao()
     private val eventTracker = AppEventTracker.getInstance(appContext)
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val presetWriteDispatcher = Dispatchers.IO.limitedParallelism(1)
     private val presetStateLock = Any()
     private var localPresetVersion = 0L
+    private val loadoutStateLock = Any()
+    private var localLoadoutVersion = 0L
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var sessionTimerJob: Job? = null
@@ -66,6 +82,18 @@ class CrosshairRepository private constructor(context: Context) {
     private val _savedPresets = MutableStateFlow<List<CrosshairConfig>>(emptyList())
     val savedPresets: StateFlow<List<CrosshairConfig>> = _savedPresets.asStateFlow()
 
+    private val _gameLoadouts = MutableStateFlow(StarterGameLoadouts.createDefaults(appContext))
+    val gameLoadouts: StateFlow<List<GameLoadoutProfile>> = _gameLoadouts.asStateFlow()
+
+    private val _activeLoadoutId = MutableStateFlow(
+        prefs.getString("active_loadout_id", StarterGameLoadouts.ID_BATTLE_ROYALE)
+            ?: StarterGameLoadouts.ID_BATTLE_ROYALE
+    )
+    val activeLoadoutId: StateFlow<String> = _activeLoadoutId.asStateFlow()
+
+    private val _activeWeaponClass = MutableStateFlow(loadActiveWeaponClass())
+    val activeWeaponClass: StateFlow<WeaponClass> = _activeWeaponClass.asStateFlow()
+
     private val _usageStats = MutableStateFlow(loadUsageStats())
     val usageStats: StateFlow<UsageStats> = _usageStats.asStateFlow()
 
@@ -75,12 +103,36 @@ class CrosshairRepository private constructor(context: Context) {
     private val _favoriteIds = MutableStateFlow(loadFavoriteIds())
     val favoriteIds: StateFlow<Set<String>> = _favoriteIds.asStateFlow()
 
+    private val _hudPreferences = MutableStateFlow(loadHudPreferences())
+    val hudPreferences: StateFlow<HudPreferences> = _hudPreferences.asStateFlow()
+
     init {
         repositoryScope.launch {
             presetDao.getAllPresets().collectLatest { entities ->
                 synchronized(presetStateLock) {
                     if (localPresetVersion == 0L) {
                         _savedPresets.value = entities.map { it.toCrosshairConfig() }
+                    }
+                }
+            }
+        }
+        repositoryScope.launch(presetWriteDispatcher) {
+            if (gameLoadoutDao.getLoadoutCount() == 0) {
+                val starters = StarterGameLoadouts.createDefaults(appContext)
+                gameLoadoutDao.upsertAll(starters.map { it.toEntity() })
+            }
+            gameLoadoutDao.getAllLoadouts().collectLatest { entities ->
+                val profiles = entities.map { it.toDomain() }
+                if (profiles.isNotEmpty()) {
+                    synchronized(loadoutStateLock) {
+                        if (localLoadoutVersion == 0L) {
+                            _gameLoadouts.value = profiles
+                            if (profiles.none { it.id == _activeLoadoutId.value }) {
+                                val fallbackId = profiles.first().id
+                                _activeLoadoutId.value = fallbackId
+                                prefs.edit().putString("active_loadout_id", fallbackId).apply()
+                            }
+                        }
                     }
                 }
             }
@@ -231,6 +283,43 @@ class CrosshairRepository private constructor(context: Context) {
     fun setProximityAutoHideEnabled(enabled: Boolean) {
         prefs.edit().putBoolean("proximity_auto_hide_enabled", enabled).apply()
         _usageStats.value = _usageStats.value.copy(proximityAutoHideEnabled = enabled)
+    }
+
+    private fun loadHudPreferences(): HudPreferences {
+        return HudPreferences(
+            autoMinimizeEnabled = prefs.getBoolean("hud_auto_minimize_enabled", true),
+            edgeSnapEnabled = prefs.getBoolean("hud_edge_snap_enabled", true),
+            isHudLocked = prefs.getBoolean("hud_locked", false),
+            quickPillDockedRight = prefs.getBoolean("hud_pill_docked_right", false),
+            quickPillY = prefs.getInt("hud_pill_y", 260)
+        )
+    }
+
+    fun setHudAutoMinimizeEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("hud_auto_minimize_enabled", enabled).apply()
+        _hudPreferences.value = _hudPreferences.value.copy(autoMinimizeEnabled = enabled)
+    }
+
+    fun setHudEdgeSnapEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("hud_edge_snap_enabled", enabled).apply()
+        _hudPreferences.value = _hudPreferences.value.copy(edgeSnapEnabled = enabled)
+    }
+
+    fun setHudLocked(locked: Boolean) {
+        prefs.edit().putBoolean("hud_locked", locked).apply()
+        _hudPreferences.value = _hudPreferences.value.copy(isHudLocked = locked)
+    }
+
+    fun saveQuickPillPosition(dockedRight: Boolean, y: Int) {
+        val clampedY = y.coerceAtLeast(48)
+        prefs.edit()
+            .putBoolean("hud_pill_docked_right", dockedRight)
+            .putInt("hud_pill_y", clampedY)
+            .apply()
+        _hudPreferences.value = _hudPreferences.value.copy(
+            quickPillDockedRight = dockedRight,
+            quickPillY = clampedY
+        )
     }
 
     fun setDarkMode(enabled: Boolean) {
@@ -395,6 +484,225 @@ class CrosshairRepository private constructor(context: Context) {
             prefs.edit().putStringSet("favorite_crosshair_ids", next.toSet()).apply()
         }
         eventTracker.logEvent(AppEventType.PRESET_DELETED, "gallery", mapOf("preset_id" to id))
+    }
+
+    // --- Game & Weapon Loadout Profiles ---
+
+    private fun loadActiveWeaponClass(): WeaponClass {
+        val raw = prefs.getString("active_weapon_class", WeaponClass.ASSAULT_RIFLE.name)
+        return runCatching { WeaponClass.valueOf(raw ?: WeaponClass.ASSAULT_RIFLE.name) }
+            .getOrDefault(WeaponClass.ASSAULT_RIFLE)
+    }
+
+    fun getActiveLoadoutProfile(): GameLoadoutProfile? {
+        val list = _gameLoadouts.value
+        return list.firstOrNull { it.id == _activeLoadoutId.value } ?: list.firstOrNull()
+    }
+
+    fun selectGameLoadout(loadoutId: String, equipCurrentWeapon: Boolean = true): GameLoadoutProfile? {
+        val target = _gameLoadouts.value.firstOrNull { it.id == loadoutId } ?: return null
+        _activeLoadoutId.value = target.id
+        prefs.edit().putString("active_loadout_id", target.id).apply()
+        if (equipCurrentWeapon) {
+            updateActiveConfig(target.configFor(_activeWeaponClass.value))
+        }
+        return target
+    }
+
+    fun selectWeaponSlot(weapon: WeaponClass): CrosshairConfig? {
+        _activeWeaponClass.value = weapon
+        prefs.edit().putString("active_weapon_class", weapon.name).apply()
+        val profile = getActiveLoadoutProfile() ?: return null
+        val slotConfig = profile.configFor(weapon)
+        updateActiveConfig(slotConfig)
+        return slotConfig
+    }
+
+    fun cycleNextWeaponSlot(): WeaponClass? {
+        val nextWeapon = _activeWeaponClass.value.next()
+        selectWeaponSlot(nextWeapon)
+        return nextWeapon
+    }
+
+    fun cycleGameLoadout(step: Int): GameLoadoutProfile? {
+        val list = _gameLoadouts.value
+        if (list.size <= 1) return list.firstOrNull()
+        val currentIdx = list.indexOfFirst { it.id == _activeLoadoutId.value }.coerceAtLeast(0)
+        val nextIdx = ((currentIdx + step) % list.size + list.size) % list.size
+        return selectGameLoadout(list[nextIdx].id, equipCurrentWeapon = true)
+    }
+
+    fun bindActiveConfigToWeaponSlot(loadoutId: String, weapon: WeaponClass): Boolean {
+        val existing = _gameLoadouts.value.firstOrNull { it.id == loadoutId } ?: return false
+        val weaponShort = appContext.getString(weapon.shortCodeRes)
+        val boundConfig = _activeConfig.value.normalizedForPreset().copy(
+            id = "${existing.id}_${weapon.name.lowercase()}",
+            name = "${existing.gameName} • $weaponShort"
+        )
+        val updated = existing.withWeaponConfig(weapon, boundConfig)
+        applyOptimisticLoadoutWrite(
+            optimisticUpdate = { current -> current.map { if (it.id == loadoutId) updated else it } },
+            dbWrite = { gameLoadoutDao.upsertLoadout(updated.toEntity()) }
+        )
+        updateActiveConfig(boundConfig)
+        return true
+    }
+
+    fun createGameLoadout(
+        gameName: String,
+        tag: String,
+        cloneFrom: GameLoadoutProfile? = getActiveLoadoutProfile()
+    ): GameLoadoutProfile? {
+        val cleanName = gameName.trim().take(28)
+        if (cleanName.isBlank()) return null
+        val cleanTag = tag.trim().ifBlank { appContext.getString(R.string.loadout_tag_custom) }.take(18)
+        val id = "loadout_${UUID.randomUUID()}"
+        val activeNow = _activeConfig.value.normalizedForPreset()
+        val base = cloneFrom ?: StarterGameLoadouts.createDefaults(appContext).first()
+
+        val arShort = appContext.getString(WeaponClass.ASSAULT_RIFLE.shortCodeRes)
+        val snpShort = appContext.getString(WeaponClass.SNIPER.shortCodeRes)
+        val smgShort = appContext.getString(WeaponClass.SMG.shortCodeRes)
+        val shgShort = appContext.getString(WeaponClass.SHOTGUN.shortCodeRes)
+
+        val currentWeapon = _activeWeaponClass.value
+        val newProfile = GameLoadoutProfile(
+            id = id,
+            gameName = cleanName,
+            tag = cleanTag,
+            isStarter = false,
+            arConfig = (if (currentWeapon == WeaponClass.ASSAULT_RIFLE) activeNow else base.arConfig)
+                .copy(id = "${id}_ar", name = "$cleanName • $arShort"),
+            sniperConfig = (if (currentWeapon == WeaponClass.SNIPER) activeNow else base.sniperConfig)
+                .copy(id = "${id}_sniper", name = "$cleanName • $snpShort"),
+            smgConfig = (if (currentWeapon == WeaponClass.SMG) activeNow else base.smgConfig)
+                .copy(id = "${id}_smg", name = "$cleanName • $smgShort"),
+            shotgunConfig = (if (currentWeapon == WeaponClass.SHOTGUN) activeNow else base.shotgunConfig)
+                .copy(id = "${id}_shotgun", name = "$cleanName • $shgShort"),
+            updatedAtMs = System.currentTimeMillis()
+        )
+
+        applyOptimisticLoadoutWrite(
+            optimisticUpdate = { current -> listOf(newProfile) + current.filterNot { it.id == newProfile.id } },
+            dbWrite = { gameLoadoutDao.upsertLoadout(newProfile.toEntity()) }
+        )
+        _activeLoadoutId.value = newProfile.id
+        prefs.edit().putString("active_loadout_id", newProfile.id).apply()
+        updateActiveConfig(newProfile.configFor(currentWeapon))
+        return newProfile
+    }
+
+    fun importGameLoadout(imported: GameLoadoutProfile): GameLoadoutProfile {
+        val currentWeapon = _activeWeaponClass.value
+        val persisted = imported.copy(
+            id = if (imported.id.isBlank()) "loadout_imp_${UUID.randomUUID()}" else imported.id,
+            isStarter = false,
+            updatedAtMs = System.currentTimeMillis()
+        )
+        applyOptimisticLoadoutWrite(
+            optimisticUpdate = { current -> listOf(persisted) + current.filterNot { it.id == persisted.id } },
+            dbWrite = { gameLoadoutDao.upsertLoadout(persisted.toEntity()) }
+        )
+        _activeLoadoutId.value = persisted.id
+        prefs.edit().putString("active_loadout_id", persisted.id).apply()
+        updateActiveConfig(persisted.configFor(currentWeapon))
+        return persisted
+    }
+
+    fun renameGameLoadout(loadoutId: String, newName: String, newTag: String): Boolean {
+        val cleanName = newName.trim().take(28)
+        if (cleanName.isBlank()) return false
+        val existing = _gameLoadouts.value.firstOrNull { it.id == loadoutId } ?: return false
+        val cleanTag = newTag.trim().ifBlank { existing.tag }.take(18)
+        val arShort = appContext.getString(WeaponClass.ASSAULT_RIFLE.shortCodeRes)
+        val snpShort = appContext.getString(WeaponClass.SNIPER.shortCodeRes)
+        val smgShort = appContext.getString(WeaponClass.SMG.shortCodeRes)
+        val shgShort = appContext.getString(WeaponClass.SHOTGUN.shortCodeRes)
+        val updated = existing.copy(
+            gameName = cleanName,
+            tag = cleanTag,
+            arConfig = existing.arConfig.copy(name = "$cleanName • $arShort"),
+            sniperConfig = existing.sniperConfig.copy(name = "$cleanName • $snpShort"),
+            smgConfig = existing.smgConfig.copy(name = "$cleanName • $smgShort"),
+            shotgunConfig = existing.shotgunConfig.copy(name = "$cleanName • $shgShort"),
+            updatedAtMs = System.currentTimeMillis()
+        )
+        applyOptimisticLoadoutWrite(
+            optimisticUpdate = { current -> current.map { if (it.id == loadoutId) updated else it } },
+            dbWrite = { gameLoadoutDao.upsertLoadout(updated.toEntity()) }
+        )
+        return true
+    }
+
+    fun deleteGameLoadout(loadoutId: String): Boolean {
+        val currentList = _gameLoadouts.value
+        if (currentList.size <= 1) return false
+        val remaining = currentList.filterNot { it.id == loadoutId }
+        if (remaining.size == currentList.size) return false
+
+        applyOptimisticLoadoutWrite(
+            optimisticUpdate = { current -> current.filterNot { it.id == loadoutId } },
+            dbWrite = { gameLoadoutDao.deleteLoadoutById(loadoutId) }
+        )
+        if (_activeLoadoutId.value == loadoutId) {
+            val fallback = remaining.first()
+            _activeLoadoutId.value = fallback.id
+            prefs.edit().putString("active_loadout_id", fallback.id).apply()
+            updateActiveConfig(fallback.configFor(_activeWeaponClass.value))
+        }
+        return true
+    }
+
+    private fun applyOptimisticLoadoutWrite(
+        optimisticUpdate: (List<GameLoadoutProfile>) -> List<GameLoadoutProfile>,
+        dbWrite: suspend () -> Unit
+    ) {
+        val writeVersion = synchronized(loadoutStateLock) {
+            val nextVersion = ++localLoadoutVersion
+            _gameLoadouts.value = optimisticUpdate(_gameLoadouts.value)
+            nextVersion
+        }
+        repositoryScope.launch(presetWriteDispatcher) {
+            dbWrite()
+            val snapshot = gameLoadoutDao.getAllLoadoutsSnapshot().map { it.toDomain() }
+            synchronized(loadoutStateLock) {
+                if (localLoadoutVersion == writeVersion && snapshot.isNotEmpty()) {
+                    _gameLoadouts.value = snapshot
+                }
+            }
+        }
+    }
+
+    private fun GameLoadoutProfile.toEntity(): GameLoadoutEntity = GameLoadoutEntity(
+        id = id,
+        gameName = gameName,
+        tag = tag,
+        isStarter = isStarter,
+        arConfigJson = configToJson(arConfig).toString(),
+        sniperConfigJson = configToJson(sniperConfig).toString(),
+        smgConfigJson = configToJson(smgConfig).toString(),
+        shotgunConfigJson = configToJson(shotgunConfig).toString(),
+        updatedAtMs = updatedAtMs
+    )
+
+    private fun GameLoadoutEntity.toDomain(): GameLoadoutProfile = GameLoadoutProfile(
+        id = id,
+        gameName = gameName,
+        tag = tag,
+        isStarter = isStarter,
+        arConfig = parseLoadoutConfigOrFallback(arConfigJson),
+        sniperConfig = parseLoadoutConfigOrFallback(sniperConfigJson),
+        smgConfig = parseLoadoutConfigOrFallback(smgConfigJson),
+        shotgunConfig = parseLoadoutConfigOrFallback(shotgunConfigJson),
+        updatedAtMs = updatedAtMs
+    )
+
+    private fun parseLoadoutConfigOrFallback(rawJson: String): CrosshairConfig {
+        return try {
+            jsonToConfig(JSONObject(rawJson))
+        } catch (_: Exception) {
+            com.example.model.PredefinedCrosshairCatalog.defaultConfig(appContext)
+        }
     }
 
     private fun saveConfigToPrefs(config: CrosshairConfig) {

@@ -1,646 +1,366 @@
 Language Code,Language Name,App Title (appName <= 30),Short Description (<= 80),Full Description (<= 4000)
-en-US,English,TrueAim Pro: Custom Reticle,"Custom HSV crosshair studio, live scale slider, 19 pro designs & aim trainer.","Elevate your mobile & Android TV shooter precision with TrueAim Pro — an ad-free custom reticle overlay studio, AI Crosshair Lab, and aim trainer engineered for zero input lag.
-
-KEY FEATURES:
-
-• CUSTOM RETICLE STUDIO & HSV COLOR PICKER
-Design pixel-perfect crosshairs with a real-time HSV spectrum & hue picker, live contrast checker, recent color swatches, thickness, center gap, rotation, opacity, and sub-pixel X/Y offset calibration.
-
-• DYNAMIC OVERLAY SCALE SLIDER & FLOATING HUD
-Resize your crosshair smoothly from 0.4x to 2.5x (14dp–90dp) with quick-snap presets (0.5x, 1.0x, 1.5x, 2.0x) inside the Studio, Design Gallery, or directly over any live game via the movable floating Calibration HUD.
-
-• 19 PRE-DEFINED PRO CROSSHAIR DESIGNS
-Browse 19 curated esports, sniper, tactical, and sci-fi reticles (dots, chevrons, mil-dot scopes, cyber hex frames, sonar rings) with instant color & scale preview and one-tap apply.
-
-• AI CROSSHAIR LAB & AIM COACH
-Get smart background contrast recommendations and personalized reflex coaching with daily Eco Lite balance, offline fallback, or your own optional API key.
-
-• AIM REACTION TRAINER & CODE SHARING
-Sharpen flick shots and reaction time (ms) in the built-in Aim Trainer, and import or share crosshair codes with your squad in seconds.
-
-• SMART HARDWARE AUTOMATION & ZERO ADS
-Proximity auto-hide, ambient light brightness, shake auto-toggle, Android TV D-Pad support, and a 100% popup-free experience.
-
-PERMISSIONS & FAIR PLAY:
-TrueAim Pro uses 'Display Over Other Apps' (SYSTEM_ALERT_WINDOW) solely to render a visual reticle overlay. It never modifies game files, injects code, or provides automated cheats."
-es-ES,Spanish,TrueAim Pro: Mira Gamer,"Estudio HSV de miras, escala en vivo, 19 diseños pro y entrenador de puntería.","Mejora tu precisión en shooters móviles y Android TV con TrueAim Pro: estudio de miras sin anuncios, Laboratorio AI y entrenador de puntería con cero latencia.
-
-CARACTERÍSTICAS PRINCIPALES:
-
-• ESTUDIO DE MIRAS Y SELECTOR DE COLOR HSV
-Diseña miras perfectas con selector de espectro y tono HSV en tiempo real, verificador de contraste, colores recientes, grosor, espacio central, rotación, opacidad y calibración X/Y.
-
-• DESLIZADOR DE ESCALA DINÁMICA Y HUD FLOTANTE
-Ajusta el tamaño de tu mira de 0.4x a 2.5x (14dp–90dp) con accesos rápidos (0.5x, 1.0x, 1.5x, 2.0x) desde el estudio, la galería o directamente sobre el juego con el HUD flotante.
-
-• 19 DISEÑOS PRO PREDEFINIDOS
-Equipa 19 miras esports, francotirador, tácticas y sci-fi con vista previa de color y escala en un toque.
-
-• LABORATORIO AI Y ENTRENADOR DE PUNTERÍA
-Optimiza el contraste según el fondo del juego y entrena reflejos y disparos rápidos con Eco Lite y respaldo sin conexión.
-
-• CÓDIGOS DE ESCUADRÓN, SENSORES Y CERO ANUNCIOS
-Comparte códigos de mira, usa ocultación por proximidad y luz ambiental, y disfruta de juego 100 % libre de pop-ups.
-
-PERMISOS Y JUEGO LIMPIO:
-Usa 'Mostrar sobre otras aplicaciones' solo para dibujar una mira visual. No modifica archivos del juego ni ofrece trampas."
-fr-FR,French,TrueAim Pro: Viseur Gamer,"Studio de viseur HSV, échelle en direct, 19 modèles pro et entraîneur de tir.","Améliorez votre précision sur mobile et Android TV avec TrueAim Pro : studio de réticules sans publicité, Labo AI et entraîneur de réflexes sans latence.
-
-FONCTIONNALITÉS PRINCIPALES :
-
-• STUDIO HSV & PERSONNALISATION COMPLÈTE
-Créez des viseurs précis avec le sélecteur HSV en temps réel, contrôleur de contraste, couleurs récentes, épaisseur, écart central, rotation, opacité et décalage X/Y.
-
-• CURSEUR D'ÉCHELLE DYNAMIQUE & HUD FLOTTANT
-Redimensionnez votre viseur de 0,4x à 2,5x (14dp–90dp) avec préréglages rapides (0,5x, 1,0x, 1,5x, 2,0x) ou directement en jeu via le HUD flottant.
-
-• 19 MODÈLES PRO PRÉDÉFINIS
-Équipez 19 réticules esports, sniper, tactiques et sci-fi avec aperçu couleur/taille et application en un toucher.
-
-• LABO AI & ENTRAÎNEUR DE VISÉE
-Obtenez un contraste optimal et un coaching de précision avec mode Eco Lite, secours hors ligne et entraîneur de réaction (ms).
-
-• CAPTEURS INTELLIGENTS, CODES & ZÉRO PUB
-Partagez vos codes de viseur, profitez du masquage de proximité et jouez 100 % sans pop-up.
-
-PERMISSIONS :
-Utilise uniquement l'autorisation de superposition visuelle sans modifier les fichiers du jeu."
-de-DE,German,TrueAim Pro: Fadenkreuz,"HSV-Fadenkreuz-Studio, Live-Skalierung, 19 Pro-Designs & Aim-Trainer.","Steigere deine Präzision in Mobile- & Android-TV-Shootern mit TrueAim Pro – dem werbefreien Fadenkreuz-Studio mit AI-Labor und Aim-Trainer ohne Input-Lag.
-
-HAUPTFUNKTIONEN:
-
-• Fadenkreuz-Studio & HSV-Farbwähler
-Erstelle präzise Fadenkreuze mit Echtzeit-HSV-Spektrum, Kontrastprüfung, zuletzt genutzten Farben, Linienstärke, Abstand, Rotation, Deckkraft und X/Y-Feinjustierung.
-
-• Dynamischer Skalierungsregler & Schwebendes HUD
-Passe die Größe stufenlos von 0,4x bis 2,5x (14dp–90dp) per Slider oder Schnellwahl (0,5x, 1,0x, 1,5x, 2,0x) an – auch live im Spiel über das schwebende Kalibrierungs-HUD.
-
-• 19 Vordefinierte Pro-Designs
-Wähle aus 19 Esports-, Sniper-, Taktik- und Sci-Fi-Fadenkreuzen mit direkter Farb- und Größenvorschau.
-
-• AI-Fadenkreuz-Labor & Aim-Trainer
-Erhalte KI-Kontrasttipps, Flick-Shot-Training mit Reaktionsmessung (ms), Eco-Lite-Modus und Offline-Fallback.
-
-• Smarte Sensoren, Code-Sharing & Werbefrei
-Näherungs-Auto-Hide, Umgebungslicht-Helligkeit, Code-Export fürs Team und 100 % popup-freies Gaming.
-
-BERECHTIGUNGEN & FAIR PLAY:
-Nutzt „Über anderen Apps einblenden“ rein visuell ohne Eingriff in Spieldateien."
-ja-JP,Japanese,TrueAim Pro: エイム照準,HSVカラー照準スタジオ、ライブ倍率スライダー、19種のプロデザイン＆エイム練習。,"モバイル＆Android TVのFPS精度を高める、広告ゼロ・超低遅延のカスタム照準スタジオ＆AIラボ「TrueAim Pro」。
-
-主な機能：
-• HSVスペクトルカラー＆精密スタジオ
-リアルタイムHSVカラーピッカー、コントラスト確認、履歴カラー、線の太さ、ギャップ、回転、不透明度、X/Yオフセットを細かく調整。
-
-• ライブ倍率スライダー＆フローティングHUD
-0.4x〜2.5x（14dp〜90dp）のサイズ変更やプリセット切替（0.5x/1.0x/1.5x/2.0x）をスタジオ内でもゲーム上のHUDでも即座に反映。
-
-• 19種類のプロ仕様レティクル
-eスポーツ、スナイパー、タクティカル、SFスタイルなど19種のデザインをワンタップで装備。
-
-• AIクロスヘアラボ＆エイムトレーナー
-ゲーム背景に合う配色提案とAIコーチング、反応速度(ms)を鍛えるエイム練習、コード共有に対応。
-
-• スマートセンサー＆完全広告なし
-近接センサー自動非表示、環境光自動調整、Android TV対応、ポップアップ完全ゼロ。
-
-権限について：「他のアプリの上に重ねて表示」は視覚的な照準表示のみに使用し、ゲームデータの改変は一切行いません。"
-vi-VN,Vietnamese,TrueAim Pro: Tâm Ngắm,"Studio tâm ngắm HSV, thanh tỷ lệ trực tiếp, 19 mẫu pro & luyện phản xạ FPS.","Nâng tầm độ chính xác khi chơi bắn súng trên di động & Android TV cùng TrueAim Pro — studio tâm ngắm không quảng cáo, phòng lab AI và công cụ luyện phản xạ độ trễ bằng 0.
-
-TÍNH NĂNG NỔI BẬT:
-
-• STUDIO TÂM NGẮM & BỘ CHỌN MÀU HSV
-Tùy chỉnh tâm ngắm với bảng màu quang phổ HSV thời gian thực, kiểm tra độ tương phản, màu gần đây, độ dày, khe hở, xoay, độ mờ và tinh chỉnh tọa độ X/Y.
-
-• THANH TRƯỢT TỶ LỆ TRỰC TIẾP & HUD NỔI
-Thu phóng tâm mượt mà từ 0.4x đến 2.5x (14dp–90dp) với mốc nhanh (0.5x, 1.0x, 1.5x, 2.0x) ngay trong studio hoặc trực tiếp trên game qua HUD hiệu chỉnh nổi.
-
-• 19 THIẾT KẾ TÂM NGẮM PRO CÓ SẴN
-Khám phá 19 mẫu esports, bắn tỉa, chiến thuật và khoa học viễn tưởng áp dụng chỉ với một chạm.
-
-• PHÒNG LAB AI & LUYỆN PHẢN XẠ
-Gợi ý độ tương phản AI theo nền game, huấn luyện viên ngắm bắn với chế độ Eco Lite, dự phòng ngoại tuyến và luyện phản xạ (ms).
-
-• CẢM BIẾN THÔNG MINH & CHIA SẺ MÃ
-Tự ẩn bằng cảm biến tiệm cận, điều chỉnh ánh sáng môi trường, chia sẻ mã tâm với đồng đội và 100% không pop-up.
-
-QUYỀN TRUY CẬP:
-Chỉ dùng quyền hiển thị trên ứng dụng khác cho lớp phủ hình ảnh, hoàn toàn không can thiệp tệp game."
-zh-CN,Simplified Chinese,TrueAim Pro: 游戏准星工坊,HSV光谱准星工坊、实时缩放滑块、19款专业设计、AI实验室与瞄准训练。,"TrueAim Pro 是一款专为手机与 Android TV 射击玩家打造的零广告、零延迟自定义准星工坊与 AI 瞄准训练工具。
-
-核心功能：
-• 准星工坊与 HSV 实时调色盘
-支持实时 HSV 光谱取色、背景对比度预览、最近使用色彩、线条粗细、中心间距、旋转、透明度与 X/Y 像素微调。
-
-• 动态缩放滑块与悬浮校准 HUD
-支持 0.4x–2.5x（14dp–90dp）无级缩放与 0.5x/1.0x/1.5x/2.0x 一键预设，既可在工坊调整，也能通过悬浮校准面板在游戏画面上方实时调校。
-
-• 19 款精选专业准星设计
-内置 19 款电竞、狙击、战术与科幻准星预设，支持实时预览改色并一键装配。
-
-• AI 准星实验室与瞄准训练器
-智能分析游戏背景推荐高对比度配色，提供 AI 教练建议（支持 Eco Lite 与离线兜底）以及反应速度(ms)和拉枪训练。
-
-• 智能传感器、代码分享与纯净体验
-支持距离传感器自动隐藏、环境光自适应亮度、战友代码导入导出及 100% 无弹窗体验。
-
-权限说明：仅使用悬浮窗权限绘制纯视觉准星，绝不修改游戏文件或提供作弊功能。"
-ko-KR,Korean,TrueAim Pro: 조준선 스튜디오,"HSV 컬러 조준선 스튜디오, 실시간 배율 슬라이더, 19종 프로 디자인 & 에임 트레이너.","모바일 및 Android TV FPS 정확도를 높여주는 광고 없는 제로 랙 커스텀 조준선 스튜디오 & AI 랩 TrueAim Pro.
-
-주요 기능:
-• 커스텀 조준선 스튜디오 & HSV 컬러 피커
-실시간 HSV 스펙트럼 피커, 대비 체크, 최근 색상, 선 두께, 간격, 회전, 투명도, X/Y 미세 오프셋을 자유롭게 설정하세요.
-
-• 다이내믹 오버레이 배율 슬라이더 & 플로팅 HUD
-스튜디오, 디자인 갤러리 또는 게임 위 플로팅 보정 HUD에서 0.4x~2.5x(14dp~90dp) 및 빠른 프리셋(0.5x, 1.0x, 1.5x, 2.0x)으로 즉시 크기를 조절하세요.
-
-• 19가지 프로 조준선 디자인
-이스포츠, 스나이퍼, 전술, SF 스타일의 19가지 프리셋을 한 번의 탭으로 적용할 수 있습니다.
-
-• AI 조준선 랩 & 에임 리액션 트레이너
-배경 대비 자동 분석과 AI 에임 코칭(Eco Lite 및 오프라인 폴백 지원), 반응 속도(ms) 훈련 및 코드 공유를 제공합니다.
-
-• 스마트 센서 & 100% 팝업 제로
-근접 센서 자동 숨김, 주변광 밝기 조절, Android TV 지원으로 쾌적하게 플레이하세요.
-
-권한 안내: '다른 앱 위에 표시' 권한은 순수 시각 오버레이 용도로만 사용되며 게임 파일을 수정하지 않습니다."
-pt-BR,Portuguese,TrueAim Pro: Mira Gamer,"Estúdio HSV de miras, escala ao vivo, 19 designs pro e treino de mira.","Eleve sua precisão em jogos de tiro no celular e Android TV com o TrueAim Pro — estúdio de miras sem anúncios, Laboratório AI e treinador de reflexos com zero atraso.
-
-PRINCIPAIS RECURSOS:
-
-• ESTÚDIO DE MIRAS E SELETOR DE COR HSV
-Crie miras perfeitas com seletor HSV em tempo real, verificador de contraste, cores recentes, espessura, abertura, rotação, opacidade e ajuste fino X/Y.
-
-• CONTROLE DE ESCALA DINÂMICA E HUD FLUTUANTE
-Redimensione sua mira de 0,4x a 2,5x (14dp–90dp) com atalhos (0,5x, 1,0x, 1,5x, 2,0x) no estúdio ou direto sobre o jogo no HUD flutuante.
-
-• 19 DESIGNS PRO PRÉ-DEFINIDOS
-Escolha entre 19 retículas esports, sniper, táticas e sci-fi com prévia instantânea e aplicação em um toque.
-
-• LABORATÓRIO AI E TREINADOR DE MIRA
-Receba recomendações de contraste e dicas de mira com modo Eco Lite, modo offline e treino de reação (ms).
-
-• SENSORES INTELIGENTES, CÓDIGOS E ZERO ANÚNCIOS
-Ocultação por proximidade, luz ambiente, compartilhamento de códigos e experiência 100% sem pop-ups.
-
-PERMISSÕES:
-Usa 'Sobrepor a outros apps' apenas para exibir a mira visual, sem alterar arquivos do jogo."
-it-IT,Italian,TrueAim Pro: Reticolo Gamer,"Studio mirini HSV, scala live, 19 design pro e allenatore di mira FPS.","Migliora la precisione nei giochi sparatutto su mobile e Android TV con TrueAim Pro: studio mirini senza pubblicità, Laboratorio AI e trainer di reazione a latenza zero.
-
-CARATTERISTICHE PRINCIPALI:
-
-• STUDIO MIRINI E SELETTORE COLORE HSV
-Personalizza ogni dettaglio con spettro HSV in tempo reale, verifica contrasto, colori recenti, spessore, spazio centrale, rotazione, opacità e offset X/Y.
-
-• SLIDER SCALA DINAMICA E HUD FLOTTANTE
-Regola la dimensione del mirino da 0.4x a 2.5x (14dp–90dp) con preset rapidi (0.5x, 1.0x, 1.5x, 2.0x) nello Studio o sopra al gioco tramite l'HUD flottante.
-
-• 19 DESIGN PRO PREDEFINITI
-Applica con un tocco 19 mirini esports, cecchino, tattici e sci-fi con anteprima di colore e scala.
-
-• LABORATORIO AI E AIM TRAINER
-Analisi AI del contrasto, consigli di mira con Eco Lite e modalità offline, allenamento riflessi (ms) e condivisione codici.
-
-• SENSORI SMART E ZERO POPUP
-Oscuramento automatico di prossimità, luminosità ambientale, supporto Android TV e zero pubblicità invasiva.
-
-PERMESSI:
-Utilizza la sovrapposizione schermo solo per visualizzare il mirino senza modificare alcun file di gioco."
-ru-RU,Russian,TrueAim Pro: Прицел,"HSV-студия прицелов, живой масштаб, 19 про-дизайнов и тренажёр аима.","Повысьте точность в мобильных шутерах и на Android TV с TrueAim Pro — студией прицелов без рекламы, AI-лабораторией и тренажёром реакции с нулевой задержкой.
-
-КЛЮЧЕВЫЕ ВОЗМОЖНОСТИ:
-
-• СТУДИЯ ПРИЦЕЛОВ И HSV-ПАЛИТРА
-Настраивайте спектр HSV в реальном времени, проверяйте контрастность, сохраняйте недавние цвета, регулируйте толщину, зазор, поворот, прозрачность и смещение X/Y.
-
-• СЛАЙДЕР МАСШТАБА И ПЛАВАЮЩИЙ HUD
-Плавно меняйте размер прицела от 0.4x до 2.5x (14dp–90dp) или выбирайте пресеты (0.5x, 1.0x, 1.5x, 2.0x) прямо поверх игры в плавающем HUD.
-
-• 19 ГОТОВЫХ ПРО-ПРИЦЕЛОВ
-Выбирайте из 19 киберспортивных, снайперских, тактических и sci-fi дизайнов с мгновенной примеркой цвета и размера.
-
-• AI-ЛАБОРАТОРИЯ И ТРЕНАЖЁР РЕАКЦИИ
-Подбор контраста под фон игры, AI-советы с Eco Lite и офлайн-режимом, замер скорости реакции (мс) и обмен кодами с отрядом.
-
-• УМНЫЕ ДАТЧИКИ И НОЛЬ РЕКЛАМЫ
-Автоскрытие по датчику приближения, яркость по освещению, поддержка Android TV и 100% без всплывающих окон.
-
-РАЗРЕШЕНИЯ:
-Наложение поверх окон используется только для отрисовки прицела без вмешательства в файлы игр."
-tr-TR,Turkish,TrueAim Pro: Nişangah,"HSV nişangah stüdyosu, canlı ölçek kaydırıcısı, 19 pro tasarım & nişan eğitimi.","Mobil ve Android TV nişancı oyunlarında isabetinizi artırın: TrueAim Pro reklamsız nişangah stüdyosu, AI Laboratuvarı ve sıfır gecikmeli nişan eğitmeni sunar.
-
-ANA ÖZELLİKLER:
-
-• ÖZEL NİŞANGAH STÜDYOSU VE HSV RENK SEÇİCİ
-Gerçek zamanlı HSV spektrum seçici, kontrast kontrolü, son renkler, çizgi kalınlığı, boşluk, döndürme, opaklık ve X/Y konum ayarıyla kusursuz nişangahlar oluşturun.
-
-• CANLI ÖLÇEK KAYDIRICISI VE YÜZEN HUD
-Stüdyo içinde veya oyun üzerinde yüzen kalibrasyon HUD'u ile nişangahı 0.4x–2.5x (14dp–90dp) arası ya da hızlı ön ayarlarla (0.5x, 1.0x, 1.5x, 2.0x) anında boyutlandırın.
-
-• 19 HAZIR PRO NİŞANGAH TASARIMI
-Espor, keskin nişancı, taktik ve bilim kurgu tarzı 19 tasarımı tek dokunuşla uygulayın.
-
-• AI LABORATUVARI VE TEPKİ EĞİTMENİ
-Eco Lite ve çevrimdışı destekli AI kontrast önerileri, ms tabanlı refleks eğitimi ve ekip içi kod paylaşımı.
-
-• AKILLI SENSÖRLER VE SIFIR REKLAM
-Yakınlık sensörüyle otomatik gizleme, ortam ışığı parlaklığı, Android TV uyumu ve %100 açılır penceresiz oyun.
-
-İZİNLER:
-'Diğer uygulamaların üzerinde göster' izni yalnızca görsel katman içindir; oyun dosyalarına müdahale etmez."
-th-TH,Thai,TrueAim Pro: เป้าเล็ง,"สตูดิโอเป้าเล็ง HSV, สไลเดอร์ปรับขนาดสด, 19 ดีไซน์โปร และฝึกยิงแม่น","ยกระดับความแม่นยำในเกมยิงมือถือและ Android TV ด้วย TrueAim Pro สตูดิโอเป้าเล็งไร้โฆษณา ห้องแล็บ AI และตัวฝึกปฏิกิริยาที่ไร้ความหน่วง
-
-ฟีเจอร์เด่น:
-
-• สตูดิโอปรับแต่งเป้าเล็งและตัวเลือกสี HSV
-ปรับแต่งสีสเปกตรัม HSV แบบเรียลไทม์ ตรวจเช็กคอนทราสต์ สีที่ใช้ล่าสุด ความหนา ช่องว่าง การหมุน ความทึบ และพิกัด X/Y
-
-• สไลเดอร์ปรับขนาดโอเวอร์เลย์และ HUD ลอยตัว
-ย่อขยายขนาดเป้าตั้งแต่ 0.4x ถึง 2.5x (14dp–90dp) พร้อมปุ่มลัด (0.5x, 1.0x, 1.5x, 2.0x) ทั้งในสตูดิโอและบนหน้าจอเกมผ่าน HUD ปรับแต่งลอยตัว
-
-• 19 ดีไซน์เป้าเล็งโปรสำเร็จรูป
-เลือกใช้ 19 รูปแบบอีสปอร์ต สไนเปอร์ แทคติคอล และไซไฟ พร้อมพรีวิวสีและขนาดได้ในแตะเดียว
-
-• ห้องแล็บ AI และตัวฝึกปฏิกิริยา
-แนะนำความคมชัดตามพื้นหลังเกมและโค้ชชิ่งอัจฉริยะด้วย Eco Lite และโหมดออฟไลน์ พร้อมฝึกจับเวลาตอบสนอง (ms) และแชร์โค้ด
-
-• เซนเซอร์อัจฉริยะและไร้ป๊อปอัป 100%
-ซ่อนอัตโนมัติด้วยเซนเซอร์ระยะใกล้ ปรับความสว่างตามแสงรอบข้าง และรองรับ Android TV
-
-สิทธิ์การใช้งาน: ใช้สิทธิ์แสดงผลทับแอปอื่นเพื่อแสดงภาพเป้าเล็งเท่านั้น ไม่แก้ไขไฟล์เกมหรือโกงเกม"
-id-ID,Indonesian,TrueAim Pro: Retikel Gamer,"Studio retikel HSV, slider skala live, 19 desain pro & pelatih bidikan FPS.","Tingkatkan akurasi game shooter di HP & Android TV dengan TrueAim Pro — studio retikel bebas iklan, Lab AI Crosshair, dan pelatih bidikan tanpa jeda input.
-
-FITUR UTAMA:
-
-• STUDIO RETIKEL & PEMILIH WARNA HSV
-Rancang retikel presisi dengan spektrum warna HSV real-time, cek kontras, warna terbaru, ketebalan garis, celah tengah, rotasi, opasitas, dan kalibrasi X/Y.
-
-• SLIDER SKALA DINAMIS & HUD MENGAMBANG
-Atur ukuran retikel dari 0,4x hingga 2,5x (14dp–90dp) dengan preset cepat (0,5x, 1,0x, 1,5x, 2,0x) di Studio atau langsung di atas game lewat HUD Kalibrasi mengambang.
-
-• 19 DESAIN PRO SIAP PAKAI
-Pilih 19 retikel esports, sniper, taktis, dan sci-fi lengkap dengan pratinjau warna & skala sekali ketuk.
-
-• LAB AI & PELATIH REAKSI BIDIK
-Dapatkan rekomendasi kontras AI, wawasan latihan dengan Eco Lite serta mode offline, uji refleks (ms), dan berbagi kode tim.
-
-• SENSOR PINTAR & BEBAS POPUP
-Sembunyikan otomatis via sensor jarak, kecerahan cahaya sekitar, dukungan Android TV, dan 100% bebas iklan.
-
-IZIN:
-Hanya menggunakan izin Tampilkan di Atas Aplikasi Lain untuk overlay visual tanpa mengubah file game."
-ar-SA,Arabic,TrueAim Pro: نيشان التنافس,استوديو مؤشرات HSV، شريط تكبير مباشر، 19 تصميماً احترافياً ومدرب تصويب.,"ارتقِ بدقتك في ألعاب التصويب على الجوال وAndroid TV مع TrueAim Pro: استوديو مؤشرات تصويب خالٍ من الإعلانات مع مختبر AI ومدرب ردود فعل دون أي تأخير.
-
-أبرز المزايا:
-
-• استوديو المؤشرات ومنتقي ألوان HSV
-صمّم مؤشرك بدقة مع منتقي طيف HSV الفوري وفحص التباين والألوان الأخيرة والسُمك والفجوة والتدوير والشفافية ومعايرة الإزاحة X/Y.
-
-• شريط مقياس التراكب المباشر ولوحة المعايرة العائمة
-عدّل الحجم بسلاسة من 0.4x إلى 2.5x (14dp–90dp) مع اختصارات سريعة (0.5x و1.0x و1.5x و2.0x) داخل التطبيق أو مباشرة فوق اللعبة.
-
-• 19 تصميماً احترافياً جاهزاً
-اختر من بين 19 مؤشراً للرياضات الإلكترونية والقنص والخيال العلمي مع معاينة اللون والحجم بنقرة واحدة.
-
-• مختبر AI ومدرب التصويب
-احصل على اقتراحات تباين ذكية ونصائح تدريب مع وضع Eco Lite والوضع دون اتصال، ودرّب سرعة استجابتك وشارك الأكواد مع فريقك.
-
-• مستشعرات ذكية وتجربة بدون إعلانات 100%
-إخفاء تلقائي بمستشعر القرب وسطوع تلقائي ودعم Android TV دون أي نوافذ منبثقة.
-
-الأذونات: يستخدم إذن الظهور فوق التطبيقات للعرض البصري فقط ولا يعدّل ملفات اللعبة."
-hi-IN,Hindi,TrueAim Pro: निशाना गेमिंग,"HSV क्रॉसहेयर स्टूडियो, लाइव स्केल स्लाइडर, 19 प्रो डिज़ाइन और एम ट्रेनर।","TrueAim Pro के साथ मोबाइल और Android TV शूटर गेम्स में अपनी सटीकता बढ़ाएँ — शून्य विज्ञापन, ज़ीरो लैग कस्टम क्रॉसहेयर स्टूडियो, AI लैब और एम रिएक्शन ट्रेनर।
-
-मुख्य विशेषताएँ:
-
-• कस्टम क्रॉसहेयर स्टूडियो और HSV कलर पिकर
-रियल-टाइम HSV स्पेक्ट्रम व ह्यू पिकर, कॉन्ट्रास्ट चेक, हाल के रंग, मोटाई, गैप, रोटेशन, अपारदर्शिता और X/Y ऑफ़सेट से सटीक क्रॉसहेयर बनाएँ।
-
-• डायनामिक ओवरले स्केल स्लाइडर और फ़्लोटिंग HUD
-स्टूडियो या गेम के ऊपर फ़्लोटिंग HUD से 0.4x से 2.5x (14dp–90dp) तक स्केल और त्वरित प्रीसेट (0.5x, 1.0x, 1.5x, 2.0x) तुरंत बदलें।
-
-• 19 प्री-डिफ़ाइंड प्रो क्रॉसहेयर डिज़ाइन
-19 ईस्पोर्ट्स, स्नाइपर, टैक्टिकल और साई-फ़ाई क्रॉसहेयर एक टैप में चुनें और रंग व आकार प्रीव्यू करें।
-
-• AI क्रॉसहेयर लैब और एम ट्रेनर
-स्मार्ट Eco Lite व ऑफ़लाइन फ़ॉलबैक के साथ AI कॉन्ट्रास्ट सुझाव, प्रतिक्रिया समय (ms) अभ्यास और स्क्वाड कोड शेयरिंग पाएँ।
-
-• स्मार्ट सेंसर और 100% पॉपअप-मुक्त
-प्रॉक्सिमिटी ऑटो-हाइड, एम्बिएंट लाइट ब्राइटनेस और Android TV सपोर्ट।
-
-अनुमतियाँ: ओवरले केवल विज़ुअल सहायता के लिए है और गेम फ़ाइलों में कोई बदलाव नहीं करता।"
-pl-PL,Polish,TrueAim Pro: Celownik Gamer,"Studio celowników HSV, skala na żywo, 19 projektów pro i trener celności.","Popraw celność w strzelankach mobilnych i na Android TV dzięki TrueAim Pro — studiu celowników bez reklam z Laboratorium AI i trenerem reakcji bez opóźnień.
-
-GŁÓWNE FUNKCJE:
-
-• STUDIO CELOWNIKÓW I SELEKTOR HSV
-Projektuj celowniki z selektorem spektrum HSV na żywo, testem kontrastu, historią kolorów, grubością, przerwą, obrotem, przezroczystością i przesunięciem X/Y.
-
-• DYNAMICZNY SUWAK SKALI I PŁYWAJĄCY HUD
-Zmieniaj rozmiar płynnie w zakresie 0.4x–2.5x (14dp–90dp) lub za pomocą skrótów (0.5x, 1.0x, 1.5x, 2.0x) w Studiu albo bezpośrednio nad grą w pływającym HUD.
-
-• 19 GOTOWYCH PROJEKTÓW PRO
-Wybieraj spośród 19 celowników esports, snajperskich, taktycznych i sci-fi z podglądem koloru i rozmiaru jednym kliknięciem.
-
-• LABORATORIUM AI I TRENER REAKCJI
-Inteligentny dobór kontrastu i wskazówki AI z trybem Eco Lite oraz zapasem offline, trening refleksu (ms) i dzielenie się kodami.
-
-• INTELIGENTNE CZUJNIKI I ZERO REKLAM
-Ukrywanie czujnikiem zbliżeniowym, jasność z czujnika światła, obsługa Android TV i 100% bez wyskakujących okienek.
-
-UPRAWNIENIA:
-Nakładka jest wyłącznie wizualna i nie ingeruje w pliki gier."
-nl-NL,Dutch,TrueAim Pro: Vizier Gamer,"HSV-vizierstudio, live schaalregelaar, 19 pro-ontwerpen & aim-trainer.","Verbeter je schietprecisie op mobiel en Android TV met TrueAim Pro — de reclamevrije vizierstudio met AI-lab en reactietrainer zonder invoervertraging.
-
-BELANGRIJKSTE FUNCTIES:
-
-• VIZIERSTUDIO & HSV-KLEURKIEZER
-Ontwerp haarscherpe vizieren met realtime HSV-spectrumkiezer, contrastcontrole, recente kleuren, dikte, opening, rotatie, dekking en X/Y-uitlijning.
-
-• DYNAMISCHE SCHAALSCHUIF & ZWEVENDE HUD
-Pas je vizier vloeiend aan van 0,4x tot 2,5x (14dp–90dp) met snelkeuzes (0,5x, 1,0x, 1,5x, 2,0x) in de Studio of direct boven je game via de zwevende HUD.
-
-• 19 VOORAF INGESTELDE PRO-ONTWERPEN
-Kies uit 19 esports-, sniper-, tactische en sci-fi-vizieren met directe kleur- en schaalvoorbeeldweergave.
-
-• AI VIZIER-LAB & AIM TRAINER
-Ontvang AI-contrastadvies en richtcoaching met Eco Lite en offline fallback, meet reactietijd (ms) en deel codes met je team.
-
-• SLIMME SENSOREN & GEEN ADVERTENTIES
-Automatisch verbergen via nabijheidssensor, omgevingslicht-helderheid, Android TV-ondersteuning en 100% popup-vrij.
-
-MACHTIGINGEN:
-Gebruikt schermoverlay uitsluitend visueel zonder gamebestanden aan te passen."
-sv-SE,Swedish,TrueAim Pro: Sikte Gamer,"HSV-siktestudio, liveskala-reglage, 19 pro-design & reflextränare för FPS.","Förbättra din precision i mobil- och Android TV-shooters med TrueAim Pro — en reklamfri siktestudio med AI-labb och reaktionstränare utan fördröjning.
-
-HUVUDFUNKTIONER:
-
-• SIKTESTUDIO & HSV-FÄRGVÄLJARE
-Skapa precisa sikten med HSV-spektrumväljare i realtid, kontrastkontroll, senaste färger, tjocklek, mellanrum, rotation, opacitet och X/Y-justering.
-
-• DYNAMISK SKALREGLAGE & FLYTANDE HUD
-Ändra storlek smidigt från 0,4x till 2,5x (14dp–90dp) med snabbval (0,5x, 1,0x, 1,5x, 2,0x) direkt i studion eller över spelet via den flytande kalibrerings-HUD:en.
-
-• 19 FÖRDEFINIERADE PRO-DESIGNER
-Välj bland 19 esports-, prickskytte-, taktiska och sci-fi-sikten och applicera med ett tryck.
-
-• AI-SIKTLABB & REAKTIONSTRÄNARE
-Få AI-kontrastförslag och coaching med smart Eco Lite och offline-stöd, träna reaktionstid (ms) och dela sikteskoder.
-
-• SMARTA SENSORER & INGA ANNONSER
-Närhetssensor, automatisk ljusstyrka, Android TV-stöd och 100 % popup-fritt.
-
-BEHÖRIGHETER:
-Överlägget är rent visuellt och ändrar aldrig spelfiler."
-uk-UA,Ukrainian,TrueAim Pro: Приціл,"HSV-студія прицілів, живий масштаб, 19 про-дизайнів та тренажер аіму.","Підвищуйте точність у мобільних шутерах і на Android TV з TrueAim Pro — студією прицілів без реклами, AI-лабораторією та тренажером реакції без затримки.
-
-ОСНОВНІ ФУНКЦІЇ:
-
-• СТУДІЯ ПРИЦІЛІВ ТА HSV-ПАЛІТРА
-Налаштовуйте колір за спектром HSV у реальному часі, перевіряйте контраст, користуйтеся недавніми кольорами, регулюйте товщину, проміжок, поворот, прозорість і зсув X/Y.
-
-• ПОВЗУНОК МАСШТАБУ ТА ПЛАВАЮЧИЙ HUD
-Змінюйте розмір прицілу від 0.4x до 2.5x (14dp–90dp) або вмикайте швидкі пресети (0.5x, 1.0x, 1.5x, 2.0x) прямо поверх гри в плаваючому HUD.
-
-• 19 ГОТОВИХ ПРО-ДИЗАЙНІВ
-Обирайте з 19 кіберспортивних, снайперських, тактичних і sci-fi прицілів із миттєвою приміркою кольору й масштабу.
-
-• AI-ЛАБОРАТОРІЯ ТА ТРЕНАЖЕР РЕАКЦІЇ
-Отримуйте AI-підказки контрасту й тренування з Eco Lite та офлайн-резервом, вимірюйте реакцію (мс) і діліться кодами з командою.
-
-• РОЗУМНІ СЕНСОРИ ТА БЕЗ РЕКЛАМИ
-Автоприховування за датчиком наближення, адаптивна яскравість, підтримка Android TV і 100% без спливаючих вікон.
-
-ДОЗВОЛИ:
-Накладання використовується лише для візуального прицілу без втручання у файли ігор."
-ro-RO,Romanian,TrueAim Pro: Reticul Gamer,"Studio HSV de reticule, scală live, 19 designuri pro și antrenor de țintă.","Crește-ți precizia în shootere pe mobil și Android TV cu TrueAim Pro — studio de reticule fără reclame, Laborator AI și antrenor de reacție fără latență.
-
-CARACTERISTICI PRINCIPALE:
-
-• STUDIO DE RETICULE ȘI SELECTOR HSV
-Creează ținte perfecte cu selectorul HSV în timp real, verificare de contrast, culori recente, grosime, spațiu central, rotație, opacitate și decalaj X/Y.
-
-• GLISOR DE SCALĂ DINAMICĂ ȘI HUD PLUTITOR
-Redimensionează reticulul de la 0.4x la 2.5x (14dp–90dp) cu presetări rapide (0.5x, 1.0x, 1.5x, 2.0x) în studio sau direct peste joc prin HUD-ul plutitor.
-
-• 19 DESIGNURI PRO PREDEFINITE
-Aplică dintr-o atingere 19 reticule esports, sniper, tactice și sci-fi cu previzualizare de culoare și scară.
-
-• LABORATOR AI ȘI ANTRENOR DE REACȚIE
-Analiză AI a contrastului și sfaturi de precizie cu Eco Lite și mod offline, antrenament de reflexe (ms) și partajare de coduri.
-
-• SENZORI INTELIGENȚI ȘI ZERO RECLAME
-Ascundere automată de proximitate, luminozitate ambientală, suport Android TV și 100% fără pop-up-uri.
-
-PERMISIUNI:
-Suprapunerea este strict vizuală și nu modifică fișierele jocurilor."
-hu-HU,Hungarian,TrueAim Pro: Célkereszt,"HSV célkereszt-stúdió, élő méretcsúszka, 19 pro dizájn és célzásfejlesztő.","Növeld pontosságodat mobil és Android TV lövöldözős játékokban a TrueAim Pro-val: reklámmentes célkereszt-stúdió, AI-labor és késleltetésmentes reakciótréner.
-
-FŐ FUNKCIÓK:
-
-• CÉLKERESZT-STÚDIÓ ÉS HSV SZÍNVÁLASZTÓ
-Tervezz precíz célkereszteket valós idejű HSV-spektrummal, kontrasztellenőrzéssel, előzményszínekkel, vastagsággal, résmérettel, forgatással, átlátszósággal és X/Y eltolással.
-
-• DINAMIKUS MÉRETCSÚSZKA ÉS LEBEGŐ HUD
-Méretezd át a célkeresztet 0.4x és 2.5x (14dp–90dp) között gyors gombokkal (0.5x, 1.0x, 1.5x, 2.0x) a stúdióban vagy játék közben a lebegő HUD-on.
-
-• 19 ELŐRE ELKÉSZÍTETT PRO DIZÁJN
-Válassz 19 esport, mesterlövész, taktikai és sci-fi célkereszt közül egyetlen érintéssel.
-
-• AI-LABOR ÉS REAKCIÓTRÉNER
-AI-kontrasztjavaslatok és edzéstippek Eco Lite és offline támogatással, reflexmérés (ms) és kódmegosztás.
-
-• OKOS SZENZOROK ÉS REKLÁMMENTESSÉG
-Közelségérzékelős elrejtés, fényerő-igazítás, Android TV támogatás és 100%-ban felugró ablak nélküli játék.
-
-ENGEDÉLYEK:
-A megjelenítés kizárólag vizuális átfedés, nem módosít játékfájlokat."
-cs-CZ,Czech,TrueAim Pro: Zaměřovač,"HSV studio zaměřovačů, živé měřítko, 19 pro designů a trenér přesnosti.","Zvyšte přesnost v mobilních střílečkách a na Android TV s TrueAim Pro — studiem zaměřovačů bez reklam s AI laboratoří a trenérem reakcí bez zpoždění.
-
-HLAVNÍ FUNKCE:
-
-• STUDIO ZAMĚŘOVAČŮ A VÝBĚR BAREV HSV
-Vylaďte zaměřovač v reálném čase pomocí HSV spektra, kontroly kontrastu, historie barev, tloušťky, mezery, rotace, průhlednosti a posunu X/Y.
-
-• DYNAMICKÝ POSUVNÍK MĚŘÍTKA A PLOVOUCÍ HUD
-Měňte velikost od 0.4x do 2.5x (14dp–90dp) nebo využijte předvolby (0.5x, 1.0x, 1.5x, 2.0x) přímo ve studiu či nad hrou v plovoucím HUD.
-
-• 19 PŘEDDEFINOVANÝCH PRO DESIGNŮ
-Vyberte si z 19 esport, odstřelovačských, taktických a sci-fi zaměřovačů jedním klepnutím.
-
-• AI LABORATOŘ A TRENÉR PŘESNOSTI
-Chytré návrhy kontrastu a koučink s Eco Lite i offline zálohou, měření reakcí (ms) a sdílení kódů.
-
-• CHYTRÉ SENZORY A ŽÁDNÉ REKLAMY
-Skrytí senzorem přiblížení, automatický jas, podpora Android TV a 100% bez vyskakovacích oken.
-
-OPRÁVNĚNÍ:
-Překrytí je čistě vizuální a nikdy neupravuje soubory her."
-el-GR,Greek,TrueAim Pro: Σκόπευση,"Στούντιο στόχαστρου HSV, ζωντανή κλίμακα, 19 pro σχέδια & προπόνηση στόχευσης.","Αυξήστε την ακρίβειά σας σε shooter παιχνίδια κινητού και Android TV με το TrueAim Pro: στούντιο στόχαστρων χωρίς διαφημίσεις, Εργαστήριο AI και προπονητή αντανακλαστικών μηδενικής καθυστέρησης.
-
-ΚΥΡΙΑ ΧΑΡΑΚΤΗΡΙΣΤΙΚΑ:
-
-• ΣΤΟΥΝΤΙΟ ΣΤΟΧΑΣΤΡΟΥ ΚΑΙ ΕΠΙΛΟΓΕΑΣ HSV
-Σχεδιάστε στόχαστρα με φάσμα HSV σε πραγματικό χρόνο, έλεγχο αντίθεσης, πρόσφατα χρώματα, πάχος, μέγεθος κενού, περιστροφή, διαφάνεια και μετατόπιση X/Y.
-
-• ΔΥΝΑΜΙΚΟ ΡΥΘΜΙΣΤΙΚΟ ΚΛΙΜΑΚΑΣ ΚΑΙ ΑΙΩΡΟΥΜΕΝΟ HUD
-Προσαρμόστε το μέγεθος από 0.4x έως 2.5x (14dp–90dp) με προεπιλογές (0.5x, 1.0x, 1.5x, 2.0x) μέσα στο στούντιο ή πάνω από το παιχνίδι.
-
-• 19 ΕΤΟΙΜΑ PRO ΣΧΕΔΙΑ
-Εφαρμόστε με ένα πάτημα 19 στόχαστρα esports, sniper, tactical και sci-fi με άμεση προεπισκόπηση.
-
-• ΕΡΓΑΣΤΗΡΙΟ AI ΚΑΙ ΠΡΟΠΟΝΗΤΗΣ ΣΤΟΧΕΥΣΗΣ
-Έξυπνες προτάσεις αντίθεσης και συμβουλές με Eco Lite και λειτουργία εκτός σύνδεσης, μέτρηση χρόνου αντίδρασης (ms) και κοινοποίηση κωδικών.
-
-• ΕΞΥΠΝΟΙ ΑΙΣΘΗΤΗΡΕΣ ΚΑΙ ΜΗΔΕΝ ΔΙΑΦΗΜΙΣΕΙΣ
-Αυτόματη απόκρυψη εγγύτητας, φωτεινότητα περιβάλλοντος, υποστήριξη Android TV και 100% χωρίς αναδυόμενα παράθυρα.
-
-ΑΔΕΙΕΣ:
-Η επικάλυψη είναι καθαρά οπτική και δεν τροποποιεί αρχεία παιχνιδιών."
-he-IL,Hebrew,TrueAim Pro: כוונת גיימר,"סטודיו HSV לכוונות, מחוון קנה מידה חי, 19 עיצובי פרו ומאמן כיוון.","שפרו את הדיוק במשחקי יריות בנייד וב-Android TV עם TrueAim Pro — סטודיו כוונות ללא פרסומות, מעבדת AI ומאמן תגובה באפס השהיה.
-
-תכונות עיקריות:
-
-• סטודיו כוונות ובוחר צבעים HSV
-עצבו כוונות מדויקות עם ספקטרום HSV בזמן אמת, בדיקת ניגודיות, צבעים אחרונים, עובי, מרווח, סיבוב, שקיפות והזזת X/Y.
-
-• מחוון קנה מידה דינמי ו-HUD צף
-שנו גודל מ-0.4x עד 2.5x (14dp–90dp) עם קיצורים (0.5x, 1.0x, 1.5x, 2.0x) בסטודיו או ישירות מעל המשחק ב-HUD הצף.
-
-• 19 עיצובי פרו מוכנים
-החילו בהקשה אחת 19 כוונות איספורטס, צלפים, טקטיות ומדע בדיוני עם תצוגה מקדימה מיידית.
-
-• מעבדת AI ומאמן תגובה
-המלצות ניגודיות חכמות ואימון כיוון עם Eco Lite וגיבוי לא מקוון, מדידת זמני תגובה (ms) ושיתוף קודים.
-
-• חיישנים חכמים וללא פרסומות
-הסתרה בחיישן קרבה, בהירות סביבתית, תמיכה ב-Android TV וללא חלונות קופצים 100%.
-
-הרשאות:
-שכבת-העל חזותית בלבד ואינה משנה קבצי משחק."
-da-DK,Danish,TrueAim Pro: Sigte Gamer,"HSV-sigtestudio, live skalaskyder, 19 pro-designs og reaktionstræner.","Løft din præcision i mobile og Android TV-skydespil med TrueAim Pro — et reklamefrit sigtestudio med AI-laboratorium og reaktionstræner uden forsinkelse.
-
-NØGLEFUNKTIONER:
-
-• SIGTESTUDIO & HSV-FARVEVÆLGER
-Design præcise sigtekorn med live HSV-spektrum, kontrasttjek, seneste farver, tykkelse, mellemrum, rotation, gennemsigtighed og X/Y-justering.
-
-• DYNAMISK SKALASKYDER & FLYDENDE HUD
-Skalér jævnt fra 0,4x til 2,5x (14dp–90dp) med genveje (0,5x, 1,0x, 1,5x, 2,0x) i studiet eller direkte over spillet via flydende kalibrerings-HUD.
-
-• 19 FORUDDEFINEREDE PRO-DESIGNS
-Vælg mellem 19 esports-, snigskytte-, taktiske og sci-fi-sigtekorn med et enkelt tryk.
-
-• AI-LABORATORIUM & REAKTIONSTRÆNER
-Få AI-kontrastforslag og coaching med smart Eco Lite og offline-fallback, mål reaktionstid (ms) og del koder med dit hold.
-
-• SMARTE SENSORER & INGEN REKLAMER
-Nærhedssensor-skjul, omgivelseslys-lysstyrke, Android TV-support og 100% popup-fri gaming.
-
-TILLADELSER:
-Visningen er udelukkende visuel og ændrer aldrig spilfiler."
-fi-FI,Finnish,TrueAim Pro: Tähtäin,"HSV-tähtäinstudio, live-skaalaliukusäädin, 19 pro-mallia ja tähtäysharjoittelu.","Paranna tarkkuuttasi mobiili- ja Android TV -räiskintäpeleissä TrueAim Prolla — mainoksettomalla tähtäinstudiolla, jossa on AI-labra ja viiveetön reaktiovalmentaja.
-
-KESKEISET OMINAISUUDET:
-
-• TÄHTÄINSTUDIO & HSV-VÄRIVALITSIN
-Luo tarkkoja tähtäimiä reaaliaikaisella HSV-spektrillä, kontrastitarkistuksella, viimeisillä väreillä, paksuudella, välillä, kierrolla, peittävyydellä ja X/Y-säädöllä.
-
-• DYNAAMINEN SKAALALIUKUSÄÄDIN & KELLUVA HUD
-Muuta kokoa sulavasti 0.4x–2.5x (14dp–90dp) tai pikavalinnoilla (0.5x, 1.0x, 1.5x, 2.0x) suoraan pelin päällä kelluvassa HUDissa.
-
-• 19 VALMISTA PRO-MALLIA
-Ota käyttöön yhdellä napautuksella 19 esports-, tarkkuuskivääri-, taktista ja scifi-tähtäintä.
-
-• AI-LABRA & REAKTIOTREENAUS
-Saa AI-kontrastisuosituksia ja valmennusta älykkäällä Eco Lite- ja offline-tuella, mittaa reaktioaikaa (ms) ja jaa koodeja.
-
-• ÄLYANTURIT & EI MAINOKSIA
-Läheisyyspiilotus, ympäristön valon säätö, Android TV -tuki ja 100 % ponnahdusikkunaton pelaaminen.
-
-KÄYTTÖOIKEUDET:
-Peittokuva on puhtaasti visuaalinen eikä muokkaa pelitiedostoja."
-no-NO,Norwegian,TrueAim Pro: Sikte Gamer,"HSV-siktestudio, live skalaglidebryter, 19 pro-design og reaksjonstrener.","Hev presisjonen din i mobil- og Android TV-skytespill med TrueAim Pro — et reklamefritt siktestudio med AI-lab og reaksjonstrener uten forsinkelse.
-
-HOVEDFUNKSJONER:
-
-• SIKTESTUDIO & HSV-FARGEVELGER
-Design skarpe sikter med sanntids HSV-spektrum, kontrastsjekk, siste farger, tykkelse, mellomrom, rotasjon, gjennomsiktighet og X/Y-justering.
-
-• DYNAMISK SKALAGLIDEBRYTER & FLYTENDE HUD
-Skaler siktet jevnt fra 0,4x til 2,5x (14dp–90dp) med hurtigvalg (0,5x, 1,0x, 1,5x, 2,0x) i studioet eller direkte over spillet via flytende HUD.
-
-• 19 FORHÅNDSDEFINERTE PRO-DESIGN
-Velg mellom 19 esports-, snikskytter-, taktiske og sci-fi-sikter klare med ett trykk.
-
-• AI-SIKTELAB & REAKSJONSTRENER
-Få AI-kontrasttips og veiledning med smart Eco Lite og frakoblet reserve, mål reaksjonstid (ms) og del koder.
-
-• SMARTE SENSORER & NULL REKLAME
-Nærhetssensor-skjuling, automatisk lysstyrke, Android TV-støtte og 100 % popup-fri spilling.
-
-TILLATELSER:
-Overlegget er rent visuelt og endrer aldri spillfiler."
-sk-SK,Slovak,TrueAim Pro: Zamierovač,"HSV štúdio zameriavačov, živá mierka, 19 pro dizajnov a tréner presnosti.","Zlepšite presnosť v mobilných strieľačkách a na Android TV s TrueAim Pro — štúdiom zameriavačov bez reklám s AI laboratóriom a trénerom reakcií bez oneskorenia.
-
-HLAVNÉ FUNKCIE:
-
-• ŠTÚDIO ZAMERIAVAČOV A VÝBER FARIEB HSV
-Vylaďte zameriavač v reálnom čase pomocou HSV spektra, kontroly kontrastu, histórie farieb, hrúbky, medzery, rotácie, priehľadnosti a posunu X/Y.
-
-• DYNAMICKÝ POSUVNÍK MIERKY A PLÁVAJÚCI HUD
-Meňte veľkosť od 0.4x do 2.5x (14dp–90dp) alebo pomocou predvolieb (0.5x, 1.0x, 1.5x, 2.0x) priamo v štúdiu či nad hrou v plávajúcom HUD.
-
-• 19 PREDDEFINOVANÝCH PRO DIZAJNOV
-Vyberte si z 19 esport, ostreľovačských, taktických a sci-fi zameriavačov jedným klepnutím.
-
-• AI LABORATÓRIUM A TRÉNER PRESNOSTI
-Inteligentné návrhy kontrastu a koučing s Eco Lite aj offline zálohou, meranie reakcií (ms) a zdieľanie kódov.
-
-• INTELIGENTNÉ SENZORY BEZ REKLÁM
-Skrytie senzorom priblíženia, automatický jas, podpora Android TV a 100 % bez vyskakovacích okien.
-
-OPRÁVNENIA:
-Prekrytie je čisto vizuálne a nikdy neupravuje herné súbory."
-bg-BG,Bulgarian,TrueAim Pro: Мерник Gamer,"HSV студио за мерници, мащаб на живо, 19 про дизайна и треньор на точността.","Повишете точността си в мобилни и Android TV шутъри с TrueAim Pro — студио за мерници без реклами, AI лаборатория и треньор на реакциите без забавяне.
-
-ОСНОВНИ ФУНКЦИИ:
-
-• СТУДИО ЗА МЕРНИЦИ И HSV ПАЛИТРА
-Създавайте прецизни мерници с HSV спектър в реално време, проверка на контраста, последни цветове, дебелина, процеп, завъртане, прозрачност и X/Y изместване.
-
-• ДИНАМИЧЕН ПЛЪЗГАЧ ЗА МАЩАБ И ПЛАВАЩ HUD
-Променяйте размера плавно от 0.4x до 2.5x (14dp–90dp) или с бързи бутони (0.5x, 1.0x, 1.5x, 2.0x) директно над играта чрез плаващия HUD.
-
-• 19 ГОТОВИ ПРО ДИЗАЙНА
-Избирайте от 19 еспортс, снайперски, тактически и сай-фай мерника с едно докосване.
-
-• AI ЛАБОРАТОРИЯ И ТРЕНЬОР НА ТОЧНОСТТА
-Интелигентни препоръки за контраст и съвети с Eco Lite и офлайн резерва, измерване на реакции (ms) и споделяне на кодове.
-
-• СМАРТ СЕНЗОРИ И НУЛА РЕКЛАМИ
-Скриване при близост, автоматична яркост, поддръжка за Android TV и 100% без изскачащи прозорци.
-
-РАЗРЕШЕНИЯ:
-Наслагването е изцяло визуално и не променя файловете на игрите."
-hr-HR,Croatian,TrueAim Pro: Ciljnik Gamer,"HSV studio ciljnika, skala uživo, 19 pro dizajna i trener preciznosti.","Poboljšajte preciznost u mobilnim i Android TV pucačinama uz TrueAim Pro — studio ciljnika bez oglasa s AI laboratorijem i trenerom reakcija bez kašnjenja.
-
-GLAVNE ZNAČAJKE:
-
-• STUDIO CILJNIKA I HSV BIRAČ BOJA
-Dizajnirajte precizne ciljnike uz HSV spektar u stvarnom vremenu, provjeru kontrasta, nedavne boje, debljinu, razmak, rotaciju, prozirnost i X/Y pomak.
-
-• DINAMIČNI KLIZAČ SKALE I PLUTAJUĆI HUD
-Mijenjajte veličinu glatko od 0.4x do 2.5x (14dp–90dp) ili brzim postavkama (0.5x, 1.0x, 1.5x, 2.0x) u studiju ili izravno iznad igre u plutajućem HUD-u.
-
-• 19 UNAPRIJED DEFINIRANIH PRO DIZAJNA
-Odaberite između 19 esports, snajperskih, taktičkih i sci-fi ciljnika jednim dodirom.
-
-• AI LABORATORIJ I TRENER REAKCIJA
-Pametni prijedlozi kontrasta i savjeti uz Eco Lite i offline rezervu, mjerenje reakcije (ms) i dijeljenje kodova.
-
-• PAMETNI SENZORI I BEZ OGLASA
-Skrivanje senzorom blizine, prilagodba svjetline, podrška za Android TV i 100% bez skočnih prozora.
-
-DOPUŠTENJA:
-Preklapanje je isključivo vizualno i nikada ne mijenja datoteke igara."
+en-US,English,TrueAim Pro: Custom Reticle,"Custom crosshair HUD, weapon loadouts, aim trainer & AI coach. No ads.","TrueAim Pro is a lightweight visual crosshair studio, floating HUD overlay, and aim training companion for mobile FPS, tactical, and battle royale gamers—with no ads.
+
+CUSTOM RETICLE STUDIO
+• 19 precision reticle designs: Classic Cross, T-Shape, Dot, Mil-Dot Sniper, Chevron, Cyber Hex, Radar & more.
+• Live HSV color picker, hex input, opacity, scale, thickness, gap, rotation, and dark outline contrast.
+• Preview live over realistic dark, bright, and tactical arena backgrounds.
+
+COMPETITIVE FLOATING HUD
+• Edge-snapping floating controls with 3.5s auto-minimize pill.
+• Match Lock Mode prevents accidental taps mid-gunfight (long-press or notification to unlock).
+• One-tap Quick Settings tile for instant HUD toggle without leaving your game.
+• Screen-center calibration panel for notch and punch-hole displays.
+
+4-SLOT GAME & WEAPON LOADOUTS
+• Organize game profiles with dedicated AR, Sniper, SMG, and Shotgun reticle slots.
+• Switch games and weapons in one tap from Studio or the live floating HUD.
+• Saved locally on your device in an offline database.
+
+AIM TRAINER PRO & DAILY AI COACH
+• 3 focused 20-second modes: Precision Flick, 3-Target Gridshot, and Moving Tracker.
+• Offline personal bests, daily streaks, accuracy, reaction speed, and performance trend charts.
+• AI Coach analyzes your real drill trends to generate a tailored 3-drill Daily Training Plan with one-tap Launch.
+• Optional AI Lab with Reticle Architect, Photo Contrast Analyzer (Android Photo Picker), and offline fallback.
+
+VISUAL SHARE CARDS & SHORT CODES
+• Export crisp PNG reticle and 4-weapon loadout cards for your squad.
+• Copy or paste compact TA2- reticle codes, TL1- squad loadout codes, or JSON presets.
+
+BUILT FOR EVERY SCREEN
+• No ads, no subscriptions, and no in-app purchases.
+• Adaptive layouts for phones, foldables, tablets, and Android TV.
+• Localized in 30+ languages.
+
+FAIR PLAY NOTICE
+TrueAim Pro draws a purely visual overlay only. It does not modify game files, inject code, read memory, or automate gameplay."
+es-ES,Spanish,TrueAim Pro: Mira Táctica,"Mira personalizada, loadouts, entrenador y coach AI. Sin anuncios.","TrueAim Pro es un estudio de miras personalizadas, HUD flotante y entrenador de puntería para juegos FPS y battle royale, sin anuncios.
+
+• Estudio con 19 diseños, selector HSV, opacidad, escala, rotación y contorno.
+• HUD competitivo con bloqueo de partida, acople al borde y mosaico en Ajustes rápidos.
+• Perfiles por juego con 4 espacios de armas (AR, Francotirador, SMG y Escopeta) y cambio en 1 toque.
+• Aim Trainer Pro: Flick, Gridshot de 3 objetivos y Rastreo móvil con rachas y gráficos.
+• Coach AI Pro: plan diario de 3 ejercicios según tu historial real.
+• Tarjetas PNG y códigos cortos TA2- y TL1- para compartir con tu escuadra.
+• Compatible con Android TV y más de 30 idiomas. Sin suscripciones ni anuncios.
+
+Aviso de juego limpio: solo dibuja una superposición visual; no modifica archivos ni automatiza partidas."
+fr-FR,French,TrueAim Pro : Réticule HUD,"Réticule HUD, loadouts, aim trainer et coach IA. Sans publicité.","TrueAim Pro est un studio de réticules, HUD flottant et entraîneur de visée pour jeux FPS et battle royale, sans publicité.
+
+• 19 styles de réticules, sélecteur HSV, opacité, taille, rotation et contour.
+• HUD compétitif : verrouillage de match, ancrage au bord et tuile Paramètres rapides.
+• Profils de jeux avec 4 emplacements d'armes (AR, Sniper, SMG, Fusil à pompe).
+• Aim Trainer Pro : Flick, Gridshot 3 cibles et Tracker mobile avec séries et graphiques.
+• Coach IA Pro : programme quotidien de 3 exercices basé sur vos tendances.
+• Cartes PNG et codes courts TA2- et TL1- pour partager avec votre escouade.
+• Compatible Android TV et 30+ langues. Sans abonnement ni publicité.
+
+Fair-play : superposition visuelle uniquement, aucune modification de jeu ni automatisation."
+de-DE,German,TrueAim Pro: Fadenkreuz HUD,"Fadenkreuz-HUD, Loadouts, Aim-Trainer & KI-Coach. Ohne Werbung.","TrueAim Pro ist ein Studio für individuelle Fadenkreuze, schwebendes HUD und Aim-Trainer für mobile FPS- und Battle-Royale-Spiele – ohne Werbung.
+
+• 19 Präzisionsdesigns, HSV-Farbwähler, Deckkraft, Größe, Drehung und Kontur.
+• Match-HUD mit Touch-Sperre, Rand-Einrasten und Schnelleinstellungen-Kachel.
+• Spielprofile mit 4 Waffenplätzen (AR, Scharfschütze, SMG, Schrotflinte).
+• Aim Trainer Pro: Flick, 3-Ziel-Gridshot & Tracker mit Serien und Trenddiagrammen.
+• KI-Coach Pro: täglicher 3-Übungen-Plan auf Basis echter Trainingsdaten.
+• PNG-Karten & kurze TA2-/TL1-Codes zum Teilen im Squad.
+• Android TV-Unterstützung & über 30 Sprachen. Keine Abos, keine Werbung.
+
+Fair-Play-Hinweis: Rein visuelle Überlagerung; keine Eingriffe in Spieldateien."
+ja-JP,Japanese,TrueAim Pro：照準HUD,カスタム照準HUD、ロードアウト、エイム練習＆AIコーチ。広告なし。,"TrueAim ProはFPS・バトロワ向けのカスタム照準スタジオ、フローティングHUD、エイム練習アプリです。広告なし。
+
+・19種類の照準デザイン、HSVカラー、透明度、サイズ、回転、縁取り調整。
+・誤操作を防ぐマッチロック、端スナップ、クイック設定タイル対応HUD。
+・AR／スナイパー／SMG／ショットガンの4枠ゲーム別ロードアウトを1タップ切替。
+・Aim Trainer Pro：フリック、3ターゲットグリッド、移動トラッカー＋連続記録＆推移グラフ。
+・AIコーチPro：履歴に基づく毎日3つのトレーニングプラン。
+・PNG共有カード＆短縮コード（TA2- / TL1-）でフレンドと共有。
+・Android TV対応、30言語以上収録。課金・広告なし。
+
+フェアプレイ：視覚的オーバーレイのみを表示し、ゲームファイルの改変や自動操作は行いません。"
+vi-VN,Vietnamese,TrueAim Pro: Tâm Ngắm HUD,"Tâm ngắm HUD, bộ vũ khí, luyện aim & HLV AI. Không quảng cáo.","TrueAim Pro là studio tạo tâm ngắm tùy chỉnh, HUD nổi và luyện aim cho game FPS, sinh tồn trên di động — không quảng cáo.
+
+• 19 mẫu tâm ngắm sắc nét, chọn màu HSV, độ mờ, kích thước, góc xoay và viền.
+• HUD thi đấu: Khóa trận chống chạm nhầm, hít cạnh màn hình và ô Cài đặt nhanh.
+• Bộ trang bị theo game với 4 khe vũ khí (AR, Sniper, SMG, Shotgun) đổi 1 chạm.
+• Aim Trainer Pro: Flick, Gridshot 3 mục tiêu và Tracker di động kèm chuỗi ngày & biểu đồ.
+• HLV AI Pro: lập kế hoạch luyện 3 bài mỗi ngày theo lịch sử thật.
+• Chia sẻ thẻ ảnh PNG và mã ngắn TA2- / TL1- cho đồng đội.
+• Hỗ trợ Android TV và hơn 30 ngôn ngữ. Không thu phí, không quảng cáo.
+
+Chơi công bằng: Chỉ vẽ lớp phủ hình ảnh, không can thiệp tệp game hay tự động hóa."
+zh-CN,Chinese (Simplified),TrueAim Pro：自定义准星,自定义准星HUD、武器配置、瞄准训练与AI教练。无广告。,"TrueAim Pro 是一款面向射击与战术竞技手游的自定义准星工具、悬浮 HUD 与瞄准训练应用，无广告。
+
+• 19 款准星样式，支持 HSV 调色、透明度、缩放、旋转及描边对比。
+• 竞技悬浮 HUD：对局防误触锁、贴边吸附及快捷设置磁贴开关。
+• 游戏武器配置：每个档案含 AR、狙击、SMG、霰弹 4 个槽位，一键切换。
+• Aim Trainer Pro：精确甩枪、3 目标网格与移动追踪，含连击天数与趋势图表。
+• AI 教练 Pro：根据本地训练趋势生成每日 3 项训练计划。
+• 支持导出高清 PNG 分享卡与 TA2-/TL1- 短码。
+• 适配 Android TV 与 30+ 语言，无订阅无广告。
+
+公平声明：仅提供纯视觉准星覆盖层，不修改游戏文件或自动操作。"
+ko-KR,Korean,TrueAim Pro: 커스텀 조준점,"조준점 HUD, 무기 로드아웃, 에임 훈련 및 AI 코치. 광고 없음.","TrueAim Pro는 모바일 FPS·배틀로얄을 위한 커스텀 조준점 스튜디오, 플로팅 HUD 및 에임 트레이너입니다. 광고 없음.
+
+• 19종 정밀 디자인, HSV 컬러 피커, 투명도, 크기, 회전, 외곽선 지원.
+• 매치 잠금, 화면 가장자리 스냅, 빠른 설정 타일로 편리한 HUD 제어.
+• AR·스나이퍼·SMG·샷건 4슬롯 게임별 로드아웃 원터치 전환.
+• Aim Trainer Pro: 플릭, 3타겟 그리드샷, 이동 트래커와 연속 기록·추세 차트.
+• AI 코치 Pro: 실제 기록 기반 일일 3단계 훈련 플랜 제공.
+• PNG 공유 카드 및 TA2-/TL1- 단축 코드로 팀원과 간편 공유.
+• Android TV 지원 및 30개 이상 언어 제공. 광고·구독 없음.
+
+공정 플레이: 순수 시각 오버레이만 표시하며 게임 파일을 수정하지 않습니다."
+pt-BR,Portuguese (Brazil),TrueAim Pro: Mira Tática,"Mira HUD, loadouts, treino de mira e coach IA. Sem anúncios.","TrueAim Pro é um estúdio de mira personalizada, HUD flutuante e treinador de mira para jogos FPS e battle royale, sem anúncios.
+
+• 19 estilos de mira, seletor HSV, opacidade, tamanho, rotação e contorno.
+• HUD competitivo com bloqueio de partida, encaixe na borda e bloco rápido.
+• Perfis por jogo com 4 armas (AR, Sniper, SMG e Escopeta) em 1 toque.
+• Aim Trainer Pro: Flick, Gridshot 3 alvos e Tracker móvel com gráficos.
+• Coach IA Pro: plano diário de 3 treinos baseado nas suas tendências.
+• Cartões PNG e códigos curtos TA2-/TL1- para compartilhar com o esquadrão.
+• Suporte a Android TV e 30+ idiomas. Sem assinaturas ou anúncios.
+
+Jogo justo: apenas sobreposição visual; não altera arquivos nem automatiza ações."
+it-IT,Italian,TrueAim Pro: Mirino HUD,"Mirino HUD, loadout armi, aim trainer e coach AI. Senza pubblicità.","TrueAim Pro è uno studio di mirini personalizzati, HUD flottante e aim trainer per giochi FPS e battle royale, senza pubblicità.
+
+• 19 design di precisione, selettore HSV, opacità, scala, rotazione e contorno.
+• HUD competitivo con blocco partita, aggancio al bordo e riquadro rapido.
+• Profili gioco con 4 slot arma (AR, Sniper, SMG, Shotgun) in un tocco.
+• Aim Trainer Pro: Flick, Gridshot 3 bersagli e Tracker mobile con grafici.
+• Coach AI Pro: piano giornaliero di 3 esercizi basato sui tuoi dati.
+• Card PNG e codici brevi TA2-/TL1- per condividere con la squadra.
+• Compatibile con Android TV e 30+ lingue. Zero abbonamenti o annunci.
+
+Fair play: solo overlay visivo, nessuna modifica ai file di gioco."
+ru-RU,Russian,TrueAim Pro: Прицел HUD,"Настройка прицела, наборы оружия, тренажёр и AI-тренер. Без рекламы.","TrueAim Pro — студия кастомных прицелов, плавающий HUD и тренажёр аима для мобильных FPS и королевских битв без рекламы.
+
+• 19 дизайнов прицела, палитра HSV, прозрачность, размер, угол и обводка.
+• Игровой HUD с блокировкой касаний, привязкой к краю и быстрой плиткой.
+• Профили игр с 4 слотами (AR, Снайпер, ПП, Дробовик) в 1 касание.
+• Aim Trainer Pro: Флик, Гридшот 3 цели, Трекер с сериями и графиками.
+• AI-тренер Pro: дневной план из 3 тренировок по вашей статистике.
+• PNG-карточки и короткие коды TA2-/TL1- для обмена с отрядом.
+• Поддержка Android TV и 30+ языков. Без подписок и рекламы.
+
+Честная игра: только визуальный оверлей, без вмешательства в файлы игр."
+tr-TR,Turkish,TrueAim Pro: Nişangah HUD,"Özel nişangah, silah dizilimi, aim eğitimi ve AI koç. Reklamsız.","TrueAim Pro; mobil FPS ve battle royale oyunları için reklamsız nişangah stüdyosu, yüzen HUD ve aim antrenman aracıdır.
+
+• 19 hassas tasarım, HSV renk seçici, opaklık, boyut, açı ve kenar çizgisi.
+• Maç kilidi, kenara yapışma ve Hızlı Ayarlar kutucuğu içeren HUD.
+• 4 silah yuvalı (AR, Sniper, SMG, Pompalı) oyun profilleriyle tek dokunuş geçiş.
+• Aim Trainer Pro: Flick, 3-Hedef Gridshot, Tracker ve trend grafikleri.
+• AI Koç Pro: gerçek geçmişinize göre günlük 3 antrenman planı.
+• Takım için PNG paylaşım kartları ve TA2-/TL1- kısa kodlar.
+• Android TV desteği ve 30+ dil. Abonelik veya reklam yok.
+
+Adil oyun: yalnızca görsel katman çizer; oyun dosyalarını değiştirmez."
+th-TH,Thai,TrueAim Pro: เป้าเล็ง HUD,"เป้าเล็ง HUD, โหลดเอาต์, ฝึกเล็ง และโค้ช AI ไม่มีโฆษณา","TrueAim Pro คือสตูดิโอสร้างเป้าเล็ง HUD ลอย และเครื่องมือฝึกเล็งสำหรับเกม FPS และแบทเทิลรอยัล ไม่มีโฆษณา
+
+• 19 ดีไซน์ ปรับสี HSV ความโปร่งใส ขนาด มุมหมุน และเส้นขอบได้ละเอียด
+• HUD แข่งขันพร้อมโหมดล็อกแมตช์ ดูดติดขอบ และไทล์ตั้งค่าด่วน
+• โปรไฟล์เกม 4 ช่องอาวุธ (AR, สไนเปอร์, SMG, ลูกซอง) สลับในแตะเดียว
+• Aim Trainer Pro: Flick, Gridshot 3 เป้า, Tracker พร้อมกราฟแนวโน้ม
+• โค้ช AI Pro: แผนฝึก 3 ดริลรายวันจากสถิติจริงของคุณ
+• แชร์การ์ด PNG และรหัสสั้น TA2-/TL1- กับทีมได้ง่าย
+• รองรับ Android TV และกว่า 30 ภาษา ไม่มีโฆษณาหรือค่าสมาชิกรายเดือน
+
+แฟร์เพลย์: แสดงผลเฉพาะโอเวอร์เลย์ภาพเท่านั้น ไม่แก้ไขไฟล์เกม"
+id-ID,Indonesian,TrueAim Pro: Crosshair HUD,"Crosshair HUD, loadout senjata, latihan aim & coach AI. Tanpa iklan.","TrueAim Pro adalah studio crosshair kustom, HUD mengambang, dan pelatih aim untuk game FPS serta battle royale tanpa iklan.
+
+• 19 desain presisi, pemilih warna HSV, opasitas, skala, rotasi, dan garis tepi.
+• HUD kompetitif: kunci pertandingan, tempel tepi, dan ubin Pengaturan Cepat.
+• Profil game dengan 4 slot senjata (AR, Sniper, SMG, Shotgun) sekali ketuk.
+• Aim Trainer Pro: Flick, Gridshot 3 target, Tracker, rekor & grafik tren.
+• Coach AI Pro: rencana 3 latihan harian berdasarkan riwayat asli.
+• Kartu PNG & kode singkat TA2-/TL1- untuk dibagikan ke skuad.
+• Mendukung Android TV dan 30+ bahasa. Tanpa langganan & tanpa iklan.
+
+Fair play: hanya menampilkan overlay visual tanpa mengubah file game."
+ar-SA,Arabic,TrueAim Pro: مؤشر تصويب HUD,مؤشر HUD، عتاد أسلحة، مدرب تصويب ومدرب AI بدون إعلانات.,"TrueAim Pro هو استوديو لتصميم مؤشرات التصويب، وواجهة HUD عائمة، ومدرب تصويب لألعاب FPS والباتل رويال بدون إعلانات.
+
+• 19 تصميمًا دقيقًا مع منتقي ألوان HSV والشفافية والحجم والزاوية والإطار.
+• واجهة HUD تنافسية مع قفل المباراة والتثبيت على الحافة وزر الإعدادات السريعة.
+• ملفات ألعاب بأربع فتحات أسلحة (AR، قناص، SMG، شوزن) بلمسة واحدة.
+• مدرب التصويب: فليك، شبكة 3 أهداف، وتتبع متحرك مع سلاسل ورسوم بيانية.
+• مدرب AI: خطة يومية من 3 تدريبات حسب أدائك الفعلي.
+• بطاقات PNG ورموز مشاركة قصيرة TA2-/TL1-.
+• يدعم Android TV وأكثر من 30 لغة بدون اشتراكات أو إعلانات.
+
+اللعب النزيه: طبقة بصرية فقط ولا يغير ملفات اللعبة."
+hi-IN,Hindi,TrueAim Pro: रेटिकल HUD,"कस्टम रेटिकल HUD, लोडआउट, एम ट्रेनर और AI कोच। बिना विज्ञापन।","TrueAim Pro मोबाइल FPS और बैटल रॉयल गेम्स के लिए विज्ञापन-मुक्त रेटिकल स्टूडियो, फ्लोटिंग HUD और एम ट्रेनर है।
+
+• 19 डिज़ाइन, HSV कलर पिकर, अपारदर्शिता, आकार, कोण और आउटलाइन।
+• मैच लॉक, एज-स्नैप और त्वरित सेटिंग टाइल वाला HUD।
+• AR, स्नाइपर, SMG और शॉटगन के लिए 4-स्लॉट गेम लोडआउट।
+• एम ट्रेनर प्रो: फ्लिक, 3-लक्ष्य ग्रिडशॉट और मूविंग ट्रैकर के साथ ट्रेंड चार्ट।
+• AI कोच प्रो: वास्तविक इतिहास पर आधारित दैनिक 3-ड्रिल योजना।
+• PNG शेयर कार्ड और TA2-/TL1- संक्षिप्त कोड।
+• Android TV और 30+ भाषाओं का समर्थन। कोई विज्ञापन या सदस्यता नहीं।
+
+निष्पक्ष खेल: केवल दृश्य ओवरले, गेम फ़ाइलों में कोई बदलाव नहीं।"
+pl-PL,Polish,TrueAim Pro: Celownik HUD,"Celownik HUD, zestawy broni, aim trainer i trener AI. Bez reklam.","TrueAim Pro to studio celowników, pływający HUD i trener celowania do gier FPS i battle royale bez reklam.
+
+• 19 wzorów, selektor HSV, krycie, rozmiar, obrót i obrys.
+• HUD meczowy z blokadą dotyku, przyciąganiem do krawędzi i kafelkiem.
+• Profile gier z 4 slotami broni (AR, Snajper, SMG, Strzelba) jednym dotknięciem.
+• Aim Trainer Pro: Flick, Gridshot 3 cele, Tracker i wykresy trendów.
+• Trener AI Pro: dzienny plan 3 ćwiczeń oparty na Twojej historii.
+• Karty PNG i krótkie kody TA2-/TL1- dla drużyny.
+• Obsługa Android TV i 30+ języków. Bez subskrypcji i reklam.
+
+Fair play: wyłącznie wizualna nakładka bez ingerencji w pliki gry."
+nl-NL,Dutch,TrueAim Pro: Vizier HUD,"Aangepast vizier-HUD, loadouts, aim trainer & AI-coach. Geen reclame.","TrueAim Pro is een vizierstudio, zwevend HUD en aim trainer voor mobiele FPS- en battle royale-games zonder advertenties.
+
+• 19 ontwerpen, HSV-kleurkiezer, dekking, grootte, hoek en rand.
+• HUD met wedstrijdvergrendeling, randklik en snelle tegel.
+• Gameprofielen met 4 wapenslots (AR, Sniper, SMG, Shotgun).
+• Aim Trainer Pro: Flick, Gridshot, Tracker met reeksen en trendgrafiek.
+• AI-coach Pro: dagplan met 3 oefeningen op basis van je resultaten.
+• PNG-deelkaarten en korte TA2-/TL1-codes.
+• Android TV-ondersteuning en 30+ talen. Geen abonnementen of reclame.
+
+Fair play: puur visuele overlay; wijzigt geen gamebestanden."
+sv-SE,Swedish,TrueAim Pro: Sikte HUD,"Anpassat sikte-HUD, loadouts, aim trainer & AI-coach. Utan reklam.","TrueAim Pro är en siktesstudio, svävande HUD och aim trainer för FPS- och battle royale-spel utan reklam.
+
+• 19 designer, HSV-färgväljare, opacitet, storlek, vinkel och kontur.
+• Tävlings-HUD med matchlås, kantfäste och snabbpanel.
+• Spelprofiler med 4 vapenslots (AR, Sniper, SMG, Hagel) i ett tryck.
+• Aim Trainer Pro: Flick, Gridshot, Tracker med sviter och grafer.
+• AI-coach Pro: daglig plan med 3 övningar utifrån din historik.
+• PNG-delningskort och korta TA2-/TL1-koder.
+• Stöd för Android TV och 30+ språk. Inga prenumerationer eller annonser.
+
+Fair play: endast visuell överlagring, ändrar inga spelfiler."
+uk-UA,Ukrainian,TrueAim Pro: Приціл HUD,"Налаштування прицілу, набори зброї, тренажер і AI-тренер. Без реклами.","TrueAim Pro — студія прицілів, плаваючий HUD і тренажер аіму для FPS та королівських битв без реклами.
+
+• 19 дизайнів, HSV-палітра, прозорість, розмір, кут і контур.
+• HUD із блокуванням матчу, прилипанням до краю та швидкою плиткою.
+• Профілі ігор із 4 слотами (AR, Снайпер, ПП, Дробовик) в 1 дотик.
+• Aim Trainer Pro: Флік, Грідшот 3 цілі, Трекер і графіки трендів.
+• AI-тренер Pro: щоденний план із 3 тренувань за вашою історією.
+• PNG-картки та короткі коди TA2-/TL1- для загону.
+• Підтримка Android TV і 30+ мов. Без підписок і реклами.
+
+Чесна гра: лише візуальний оверлей, без зміни файлів ігор."
+ro-RO,Romanian,TrueAim Pro: Țintă HUD,"Țintă HUD, echipamente arme, aim trainer și antrenor AI. Fără reclame.","TrueAim Pro este un studio de ținte, HUD plutitor și antrenor de țintire pentru jocuri FPS și battle royale, fără reclame.
+
+• 19 modele, selector HSV, opacitate, mărime, unghi și contur.
+• HUD competitiv cu blocare meci, fixare la margine și dală rapidă.
+• Profiluri de joc cu 4 sloturi arme (AR, Sniper, SMG, Shotgun).
+• Aim Trainer Pro: Flick, Gridshot 3 ținte, Tracker și grafice.
+• Antrenor AI Pro: plan zilnic cu 3 exerciții adaptat istoricului tău.
+• Carduri PNG și coduri scurte TA2-/TL1- pentru echipă.
+• Suport Android TV și 30+ limbi. Fără abonamente sau reclame.
+
+Fair play: doar suprapunere vizuală, fără modificarea fișierelor de joc."
+hu-HU,Hungarian,TrueAim Pro: Célkereszt HUD,"Egyedi célkereszt, fegyverkészlet, aim trainer és AI edző. Reklámmentes.","A TrueAim Pro egy reklámmentes célkereszt-stúdió, lebegő HUD és aim trainer FPS és battle royale játékokhoz.
+
+• 19 precíz minta, HSV színválasztó, átlátszóság, méret, szög és körvonal.
+• HUD meccszárral, szélre illesztéssel és gyorsbeállítás csempével.
+• 4 fegyverslotos (AR, Sniper, SMG, Sörétes) játékprofilok 1 koppintással.
+• Aim Trainer Pro: Flick, Gridshot, Tracker és trendgrafikon.
+• AI edző Pro: napi 3 gyakorlatos terv a valódi adataid alapján.
+• PNG megosztási kártyák és TA2-/TL1- rövid kódok.
+• Android TV támogatás és 30+ nyelv. Nincs előfizetés vagy reklám.
+
+Fair play: kizárólag vizuális átfedés, nem módosít játékfájlokat."
+cs-CZ,Czech,TrueAim Pro: Zaměřovač HUD,"Zaměřovač HUD, sestavy zbraní, aim trainer a AI trenér. Bez reklam.","TrueAim Pro je studio zaměřovačů, plovoucí HUD a aim trainer pro mobilní FPS a battle royale bez reklam.
+
+• 19 vzorů, HSV výběr barvy, krytí, velikost, úhel a obrys.
+• HUD se zámkem pro zápas, přichycením k okraji a rychlou dlaždicí.
+• Herní profily se 4 sloty zbraní (AR, Sniper, SMG, Brokovnice).
+• Aim Trainer Pro: Flick, Gridshot 3 cíle, Tracker a grafy trendů.
+• AI trenér Pro: denní plán 3 cvičení podle vaší historie.
+• PNG karty a krátké kódy TA2-/TL1- pro tým.
+• Podpora Android TV a 30+ jazyků. Bez předplatného a reklam.
+
+Fair play: pouze vizuální překrytí bez úprav herních souborů."
+el-GR,Greek,TrueAim Pro: Στόχαστρο HUD,"Στόχαστρο HUD, εξοπλισμός όπλων, aim trainer & AI coach. Χωρίς διαφημίσεις.","Το TrueAim Pro είναι στούντιο στοχάστρου, αιωρούμενο HUD και aim trainer για FPS και battle royale χωρίς διαφημίσεις.
+
+• 19 σχέδια, επιλογέας HSV, αδιαφάνεια, μέγεθος, γωνία και περίγραμμα.
+• HUD με κλείδωμα αγώνα, πρόσδεση άκρης και γρήγορο πλακίδιο.
+• Προφίλ παιχνιδιών με 4 θέσεις όπλων (AR, Sniper, SMG, Καραμπίνα).
+• Aim Trainer Pro: Flick, Gridshot 3 στόχων, Tracker και γραφήματα.
+• AI Coach Pro: ημερήσιο πλάνο 3 ασκήσεων από το ιστορικό σας.
+• Κάρτες PNG και σύντομοι κωδικοί TA2-/TL1-.
+• Υποστήριξη Android TV και 30+ γλώσσες. Χωρίς συνδρομές ή διαφημίσεις.
+
+Fair play: μόνο οπτική επικάλυψη, χωρίς αλλαγή αρχείων παιχνιδιού."
+he-IL,Hebrew,TrueAim Pro: כוונת HUD,"כוונת HUD, ערכות נשק, מאמן כיוון ומאמן AI. ללא פרסומות.","TrueAim Pro הוא סטודיו כוונות מותאמות, HUD צף ומאמן כיוון למשחקי FPS ובאטל רויאל ללא פרסומות.
+
+• 19 עיצובים, בורר צבע HSV, שקיפות, גודל, זווית וקווי מתאר.
+• HUD תחרותי עם נעילת משחק, הצמדה לקצה ואריח מהיר.
+• פרופילי משחק עם 4 חריצי נשק (AR, צלף, SMG, שוטגאן).
+• Aim Trainer Pro: Flick, Gridshot 3 מטרות, Tracker וגרפי מגמה.
+• מאמן AI Pro: תוכנית יומית של 3 תרגילים לפי הביצועים שלך.
+• כרטיסי PNG וקודי שיתוף קצרים TA2-/TL1-.
+• תמיכה ב-Android TV ומעל 30 שפות. ללא מנויים או פרסומות.
+
+משחק הוגן: שכבת תצוגה חזותית בלבד, ללא שינוי קבצי משחק."
+da-DK,Danish,TrueAim Pro: Sigtekorn HUD,"Sigtekorn-HUD, loadouts, aim trainer & AI-coach. Uden reklamer.","TrueAim Pro er et sigtekornsstudio, flydende HUD og aim trainer til FPS og battle royale uden reklamer.
+
+• 19 designs, HSV-farvevælger, opacitet, størrelse, vinkel og kontur.
+• HUD med kamplås, kantlås og hurtigfelt.
+• Spilprofiler med 4 våbenslots (AR, Sniper, SMG, Hagl) med 1 tryk.
+• Aim Trainer Pro: Flick, Gridshot, Tracker og trendgraf.
+• AI-coach Pro: daglig plan med 3 øvelser ud fra din historik.
+• PNG-delingskort og korte TA2-/TL1-koder.
+• Understøtter Android TV og 30+ sprog. Ingen abonnementer eller reklamer.
+
+Fair play: kun visuelt overlay; ændrer ikke spilfiler."
+fi-FI,Finnish,TrueAim Pro: Tähtäin HUD,"Tähtäin-HUD, asevarustukset, tähtäysharjoittelu & AI-valmentaja. Ei mainoksia.","TrueAim Pro on tähtäinstudio, kelluva HUD ja tähtäysharjoittelusovellus FPS- ja battle royale -peleihin ilman mainoksia.
+
+• 19 mallia, HSV-värivalitsin, läpinäkyvyys, koko, kulma ja ääriviiva.
+• HUD ottelulukituksella, reuna-ankkuroinnilla ja pikaruudulla.
+• Peliprofiilit 4 asepaikalla (AR, Sniper, SMG, Haulikko).
+• Aim Trainer Pro: Flick, Gridshot, Tracker ja trendikäyrä.
+• AI-valmentaja Pro: päivittäinen 3 harjoituksen ohjelma historiastasi.
+• PNG-jakokortit ja lyhyet TA2-/TL1-koodit.
+• Android TV -tuki ja 30+ kieltä. Ei tilauksia tai mainoksia.
+
+Reilu peli: vain visuaalinen peitekerros, ei muokkaa pelitiedostoja."
+no-NO,Norwegian,TrueAim Pro: Sikte HUD,"Tilpasset sikte-HUD, loadouts, aim trainer & AI-coach. Uten reklame.","TrueAim Pro er et siktestudio, flytende HUD og aim trainer for FPS og battle royale uten reklame.
+
+• 19 design, HSV-fargevelger, opasitet, størrelse, vinkel og omriss.
+• HUD med kamplås, kantfeste og hurtigflis.
+• Spillprofiler med 4 våpenslots (AR, Sniper, SMG, Hagle).
+• Aim Trainer Pro: Flick, Gridshot, Tracker og trendgraf.
+• AI-coach Pro: daglig plan med 3 øvelser fra historikken din.
+• PNG-delingskort og korte TA2-/TL1-koder.
+• Android TV-støtte og 30+ språk. Ingen abonnement eller reklame.
+
+Fair play: kun visuelt overlegg; endrer ingen spillfiler."
+sk-SK,Slovak,TrueAim Pro: Zameriavač HUD,"Zameriavač HUD, zostavy zbraní, aim trainer a AI tréner. Bez reklám.","TrueAim Pro je štúdio zameriavačov, plávajúci HUD a aim trainer pre mobilné FPS a battle royale bez reklám.
+
+• 19 vzorov, HSV výber farby, krytie, veľkosť, uhol a obrys.
+• HUD so zámkom pre zápas, prichytením k okraju a rýchlou dlaždicou.
+• Herné profily so 4 slotmi zbraní (AR, Sniper, SMG, Brokovnica).
+• Aim Trainer Pro: Flick, Gridshot 3 ciele, Tracker a grafy trendov.
+• AI tréner Pro: denný plán 3 cvičení podľa vašej histórie.
+• PNG karty a krátke kódy TA2-/TL1- pre tím.
+• Podpora Android TV a 30+ jazykov. Bez predplatného a reklám.
+
+Fair play: iba vizuálne prekrytie bez úprav herných súborov."
+bg-BG,Bulgarian,TrueAim Pro: Мерник HUD,"Мерник HUD, комплекти оръжия, aim trainer и AI треньор. Без реклами.","TrueAim Pro е студио за мерници, плаващ HUD и aim trainer за FPS и батъл роял игри без реклами.
+
+• 19 дизайна, HSV палитра, плътност, размер, ъгъл и контур.
+• HUD със заключване за мач, прилепяне към ръба и бърза плочка.
+• Профили с 4 слота оръжия (AR, Снайпер, SMG, Пушка).
+• Aim Trainer Pro: Flick, Gridshot 3 цели, Tracker и графики.
+• AI треньор Pro: дневен план от 3 упражнения по вашите резултати.
+• PNG карти и кратки кодове TA2-/TL1-.
+• Поддръжка на Android TV и 30+ езика. Без абонаменти и реклами.
+
+Честна игра: само визуален слой, не променя файлове на игрите."
+hr-HR,Croatian,TrueAim Pro: Nišan HUD,"Nišan HUD, postave oružja, aim trainer i AI trener. Bez oglasa.","TrueAim Pro je studio nišana, plutajući HUD i aim trainer za FPS i battle royale igre bez oglasa.
+
+• 19 dizajna, HSV odabir boje, prozirnost, veličina, kut i obrub.
+• HUD sa zaključavanjem meča, sidrenjem uz rub i brzom pločicom.
+• Profili igara s 4 slota oružja (AR, Snajper, SMG, Sačmarica).
+• Aim Trainer Pro: Flick, Gridshot 3 mete, Tracker i grafovi.
+• AI trener Pro: dnevni plan od 3 vježbe prema vašoj povijesti.
+• PNG kartice i kratki kodovi TA2-/TL1-.
+• Podrška za Android TV i 30+ jezika. Bez pretplata i oglasa.
+
+Poštena igra: isključivo vizualni sloj bez izmjene datoteka igara."

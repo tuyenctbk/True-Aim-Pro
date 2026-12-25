@@ -93,6 +93,7 @@ import com.example.data.UsageStats
 import com.example.data.analytics.AnalyticsSummary
 import com.example.data.room.AppEventEntity
 import com.example.ui.CrosshairViewModel
+import com.example.ui.components.HudControlsSettingsCard
 import com.example.ui.theme.LaserCrimson
 import com.example.ui.theme.MinimalAmber
 import com.example.ui.theme.MinimalGreen
@@ -116,6 +117,7 @@ fun GuidesAndSettingsScreen(
     val hasOverlayPermission by viewModel.isOverlayPermissionGranted.collectAsState()
     val recentEvents by viewModel.recentEvents.collectAsState()
     val analyticsSummary by viewModel.analyticsSummary.collectAsState()
+    val hudPreferences by viewModel.hudPreferences.collectAsState()
 
     var showResetStatsDialog by remember { mutableStateOf(false) }
 
@@ -163,7 +165,17 @@ fun GuidesAndSettingsScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // 5. Smart Hardware Sensor Automations
+        // 5. Competitive In-Game HUD & Quick Settings Controls
+        HudControlsSettingsCard(
+            hudPreferences = hudPreferences,
+            onAutoMinimizeChanged = { viewModel.setHudAutoMinimize(it) },
+            onEdgeSnapChanged = { viewModel.setHudEdgeSnap(it) },
+            onMatchLockChanged = { viewModel.setHudLocked(it) }
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // 6. Smart Hardware Sensor Automations
         SmartSensorAutomationsSection(
             usageStats = usageStats,
             onProximityChanged = { viewModel.setProximityAutoHide(it) },
@@ -355,7 +367,7 @@ fun GuidesAndSettingsScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Image(
-                    painter = painterResource(id = R.drawable.img_feature_graphic_main_1795534801919),
+                    painter = painterResource(id = R.drawable.img_feature_banner_v3),
                     contentDescription = stringResource(R.string.android_tv_title),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier

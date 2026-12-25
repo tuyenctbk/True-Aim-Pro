@@ -12,7 +12,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.BuildConfig
 import com.example.R
+import com.example.data.AimProgressSummary
+import com.example.data.AimTrainerProgressRepository
 import com.example.data.CrosshairRepository
+import com.example.data.HudPreferences
 import com.example.data.UsageStats
 import com.example.data.analytics.AnalyticsSummary
 import com.example.data.analytics.AppEventTracker
@@ -21,11 +24,17 @@ import com.example.data.engagement.EngagementContext
 import com.example.data.engagement.EngagementMoment
 import com.example.data.engagement.SmartPopupEngine
 import com.example.data.engagement.SmartPopupProposal
+import com.example.data.room.AppDatabase
 import com.example.data.room.AppEventEntity
 import com.example.model.CrosshairConfig
 import com.example.model.CrosshairStyle
+import com.example.model.DecodedSharePayload
+import com.example.model.GameLoadoutProfile
 import com.example.model.PredefinedCrosshairCatalog
+import com.example.model.ShareCodeCodec
+import com.example.model.WeaponClass
 import com.example.service.CrosshairOverlayService
+import com.example.service.CrosshairTileService
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,8 +43,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
 import kotlin.random.Random
 
 enum class PreviewBackground(@param:StringRes val nameRes: Int) {
@@ -49,6 +64,28 @@ enum class PreviewBackground(@param:StringRes val nameRes: Int) {
 
 enum class AimGameState {
     IDLE, PLAYING, FINISHED
+}
+
+enum class AimDrillMode(
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val shortLabelRes: Int,
+    @param:StringRes val descRes: Int
+) {
+    PRECISION_FLICK(
+        titleRes = R.string.drill_mode_flick_title,
+        shortLabelRes = R.string.drill_mode_flick_short,
+        descRes = R.string.drill_mode_flick_desc
+    ),
+    GRIDSHOT_3(
+        titleRes = R.string.drill_mode_gridshot_title,
+        shortLabelRes = R.string.drill_mode_gridshot_short,
+        descRes = R.string.drill_mode_gridshot_desc
+    ),
+    MOVING_TRACKER(
+        titleRes = R.string.drill_mode_tracker_title,
+        shortLabelRes = R.string.drill_mode_tracker_short,
+        descRes = R.string.drill_mode_tracker_desc
+    )
 }
 
 enum class AimDifficulty(@param:StringRes val titleRes: Int, val targetRadiusRange: ClosedFloatingPointRange<Float>) {
@@ -71,11 +108,14 @@ data class AimTarget(
     val yFraction: Float,
     val radiusDp: Float,
     val spawnTimeMs: Long,
-    val isHeadshotRing: Boolean = false
+    val isHeadshotRing: Boolean = false,
+    val vxPerSec: Float = 0f,
+    val vyPerSec: Float = 0f
 )
 
 data class AimGameStats(
     val state: AimGameState = AimGameState.IDLE,
+    val drillMode: AimDrillMode = AimDrillMode.PRECISION_FLICK,
     val score: Int = 0,
     val targetsHit: Int = 0,
     val totalTargets: Int = 0,
@@ -84,7 +124,9 @@ data class AimGameStats(
     val headshots: Int = 0,
     val currentStreak: Int = 0,
     val bestStreak: Int = 0,
-    val currentTarget: AimTarget? = null
+    val currentTarget: AimTarget? = null,
+    val activeTargets: List<AimTarget> = emptyList(),
+    val isNewPersonalBest: Boolean = false
 )
 
 class CrosshairViewModel(application: Application) : AndroidViewModel(application) {
@@ -92,15 +134,22 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
     private val repository = CrosshairRepository.getInstance(application)
     private val eventTracker = AppEventTracker.getInstance(application)
     private val popupEngine = SmartPopupEngine.getInstance(application)
+    private val aimProgressRepository = AimTrainerProgressRepository(
+        AppDatabase.getDatabase(application).aimDrillSessionDao()
+    )
 
     val activeConfig: StateFlow<CrosshairConfig> = repository.activeConfig
     val isOverlayActive: StateFlow<Boolean> = repository.isOverlayActive
     val savedPresets: StateFlow<List<CrosshairConfig>> = repository.savedPresets
+    val gameLoadouts: StateFlow<List<GameLoadoutProfile>> = repository.gameLoadouts
+    val activeLoadoutId: StateFlow<String> = repository.activeLoadoutId
+    val activeWeaponClass: StateFlow<WeaponClass> = repository.activeWeaponClass
     val usageStats: StateFlow<UsageStats> = repository.usageStats
     val isDarkMode: StateFlow<Boolean> = repository.isDarkMode
     val hasCompletedOnboarding: StateFlow<Boolean> = repository.hasCompletedOnboarding
     val recentCustomColors: StateFlow<List<Long>> = repository.recentCustomColors
     val favoriteIds: StateFlow<Set<String>> = repository.favoriteIds
+    val hudPreferences: StateFlow<HudPreferences> = repository.hudPreferences
 
     val recentEvents: StateFlow<List<AppEventEntity>> = eventTracker.recentEvents
     val analyticsSummary: StateFlow<AnalyticsSummary> = eventTracker.summary
@@ -127,6 +176,16 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val _selectedDifficulty = MutableStateFlow(AimDifficulty.OPERATOR)
     val selectedDifficulty: StateFlow<AimDifficulty> = _selectedDifficulty.asStateFlow()
+
+    private val _selectedDrillMode = MutableStateFlow(AimDrillMode.PRECISION_FLICK)
+    val selectedDrillMode: StateFlow<AimDrillMode> = _selectedDrillMode.asStateFlow()
+
+    val aimProgressSummary: StateFlow<AimProgressSummary> = aimProgressRepository.progressSummaryFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = AimProgressSummary()
+        )
 
     private val _lastHitFeedback = MutableStateFlow<HitFeedback?>(null)
     val lastHitFeedback: StateFlow<HitFeedback?> = _lastHitFeedback.asStateFlow()
@@ -188,11 +247,16 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
     private val _showShareDialog = MutableStateFlow<CrosshairConfig?>(null)
     val showShareDialog: StateFlow<CrosshairConfig?> = _showShareDialog.asStateFlow()
 
+    private val _showShareLoadoutDialog = MutableStateFlow<GameLoadoutProfile?>(null)
+    val showShareLoadoutDialog: StateFlow<GameLoadoutProfile?> = _showShareLoadoutDialog.asStateFlow()
+
     private val _showImportDialog = MutableStateFlow(false)
     val showImportDialog: StateFlow<Boolean> = _showImportDialog.asStateFlow()
 
     private val reactionTimes = mutableListOf<Long>()
+    private val nextTargetId = AtomicLong(1L)
     private var gameJob: Job? = null
+    private var motionJob: Job? = null
     private var delayedPopupJob: Job? = null
     private var pendingHighScorePopupCheck = false
 
@@ -310,6 +374,18 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         repository.setProximityAutoHideEnabled(enabled)
     }
 
+    fun setHudAutoMinimize(enabled: Boolean) {
+        repository.setHudAutoMinimizeEnabled(enabled)
+    }
+
+    fun setHudEdgeSnap(enabled: Boolean) {
+        repository.setHudEdgeSnapEnabled(enabled)
+    }
+
+    fun setHudLocked(locked: Boolean) {
+        repository.setHudLocked(locked)
+    }
+
     fun resetUsageStats() {
         repository.resetUsageStats()
     }
@@ -333,6 +409,7 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         if (!previouslyGranted && nowGranted) {
             eventTracker.logEvent(AppEventType.PERMISSION_OVERLAY_GRANTED, _currentScreen.value)
         }
+        CrosshairTileService.requestTileRefresh(getApplication())
     }
 
     fun logNotificationsPermissionGranted() {
@@ -573,6 +650,19 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun openShareLoadoutDialog(loadout: GameLoadoutProfile) {
+        _showShareLoadoutDialog.value = loadout
+        eventTracker.logPresetShared(loadout.gameName)
+    }
+
+    fun closeShareLoadoutDialog() {
+        val wasOpen = _showShareLoadoutDialog.value != null
+        _showShareLoadoutDialog.value = null
+        if (wasOpen) {
+            scheduleSmartPopupEvaluation(EngagementMoment.PRESET_SHARED_OR_IMPORTED, delayMs = 700L)
+        }
+    }
+
     fun openImportDialog() {
         _showImportDialog.value = true
     }
@@ -582,70 +672,59 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun encodeCrosshairCode(c: CrosshairConfig): String {
-        val colorHexStr = String.format(java.util.Locale.US, "%08X", c.primaryColorHex)
-        return "TA;${c.style.name};${c.sizeDp.toInt()};${c.thicknessDp};${c.gapDp.toInt()};" +
-            "${if (c.centerDot) 1 else 0};${c.centerDotSizeDp};${c.rotationDeg.toInt()};" +
-            "${c.opacity};$colorHexStr;${if (c.outlineEnabled) 1 else 0};${if (c.tStyle) 1 else 0};${c.name}"
+        return ShareCodeCodec.encodeReticleShortCode(c)
+    }
+
+    fun encodeLoadoutCode(profile: GameLoadoutProfile): String {
+        return ShareCodeCodec.encodeLoadoutShortCode(profile)
+    }
+
+    fun previewImportCode(rawInput: String): DecodedSharePayload {
+        val ctx = getApplication<Application>()
+        return ShareCodeCodec.decodeAny(
+            rawInput = rawInput,
+            defaultReticleName = ctx.getString(R.string.default_imported_reticle_name),
+            defaultLoadoutTag = ctx.getString(R.string.loadout_tag_custom)
+        )
+    }
+
+    fun importAnyCode(rawInput: String): DecodedSharePayload? {
+        val payload = previewImportCode(rawInput)
+        return when (payload) {
+            is DecodedSharePayload.Reticle -> {
+                val importedConfig = payload.config
+                repository.saveCustomPreset(importedConfig)
+                repository.updateActiveConfig(importedConfig)
+                eventTracker.logEvent(
+                    AppEventType.PRESET_IMPORTED,
+                    _currentScreen.value,
+                    mapOf("preset_name" to importedConfig.name, "style" to importedConfig.style.name)
+                )
+                _showImportDialog.value = false
+                triggerHapticFeedback(40)
+                scheduleSmartPopupEvaluation(EngagementMoment.PRESET_SHARED_OR_IMPORTED, delayMs = 700L)
+                payload
+            }
+
+            is DecodedSharePayload.Loadout -> {
+                val persisted = repository.importGameLoadout(payload.profile)
+                eventTracker.logEvent(
+                    AppEventType.PRESET_IMPORTED,
+                    _currentScreen.value,
+                    mapOf("loadout_game" to persisted.gameName, "loadout_tag" to persisted.tag)
+                )
+                _showImportDialog.value = false
+                triggerHapticFeedback(40)
+                scheduleSmartPopupEvaluation(EngagementMoment.PRESET_SHARED_OR_IMPORTED, delayMs = 700L)
+                DecodedSharePayload.Loadout(persisted)
+            }
+
+            DecodedSharePayload.Invalid -> null
+        }
     }
 
     fun importCrosshairCode(code: String): Boolean {
-        return try {
-            val trimmed = code.trim()
-            if (!trimmed.startsWith("TA;")) return false
-            val parts = trimmed.split(";")
-            if (parts.size < 12) return false
-
-            val style = CrosshairStyle.valueOf(parts[1])
-            val sizeDp = parts[2].toFloat().coerceIn(10f, 100f)
-            val thicknessDp = parts[3].toFloat().coerceIn(1f, 12f)
-            val gapDp = parts[4].toFloat().coerceIn(0f, 40f)
-            val centerDot = parts[5] == "1"
-            val centerDotSizeDp = parts[6].toFloat().coerceIn(1f, 15f)
-            val rotationDeg = parts[7].toFloat().coerceIn(0f, 360f)
-            val opacity = parts[8].toFloat().coerceIn(0.1f, 1.0f)
-            val colorHex = parts[9].toLong(16)
-            val outlineEnabled = parts[10] == "1"
-            val tStyle = parts[11] == "1"
-            val name = if (parts.size > 12) {
-                parts.drop(12).joinToString(";").trim().ifBlank {
-                    getApplication<Application>().getString(R.string.default_imported_reticle_name)
-                }
-            } else {
-                getApplication<Application>().getString(R.string.default_imported_reticle_name)
-            }
-
-            val importedConfig = CrosshairConfig(
-                id = "imported_${System.currentTimeMillis()}",
-                name = name,
-                style = style,
-                sizeDp = sizeDp,
-                thicknessDp = thicknessDp,
-                gapDp = gapDp,
-                centerDot = centerDot,
-                centerDotSizeDp = centerDotSizeDp,
-                rotationDeg = rotationDeg,
-                opacity = opacity,
-                primaryColorHex = colorHex,
-                outlineEnabled = outlineEnabled,
-                tStyle = tStyle,
-                isCustom = true,
-                category = CrosshairConfig.CATEGORY_CUSTOM
-            ).normalizedForPreset()
-
-            repository.saveCustomPreset(importedConfig)
-            repository.updateActiveConfig(importedConfig)
-            eventTracker.logEvent(
-                AppEventType.PRESET_IMPORTED,
-                _currentScreen.value,
-                mapOf("preset_name" to name, "style" to style.name)
-            )
-            _showImportDialog.value = false
-            triggerHapticFeedback(40)
-            scheduleSmartPopupEvaluation(EngagementMoment.PRESET_SHARED_OR_IMPORTED, delayMs = 700L)
-            true
-        } catch (_: Exception) {
-            false
-        }
+        return importAnyCode(code) != null
     }
 
     fun toggleOverlay() {
@@ -660,6 +739,7 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         if (isOverlayActive.value) {
             val completedSec = repository.setOverlayActive(false)
             CrosshairOverlayService.stop(context)
+            CrosshairTileService.requestTileRefresh(context)
             triggerHapticFeedback(25)
             val effectiveSec = maxOf(completedSec, repository.consumeLastCompletedSessionDuration())
             if (effectiveSec >= AppEventTracker.MEANINGFUL_OVERLAY_SECONDS) {
@@ -668,6 +748,7 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         } else {
             repository.setOverlayActive(true)
             CrosshairOverlayService.start(context)
+            CrosshairTileService.requestTileRefresh(context)
             triggerHapticFeedback(35)
         }
     }
@@ -703,6 +784,7 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
             _deletingPreset.value != null ||
             _showPermissionDialog.value ||
             _showShareDialog.value != null ||
+            _showShareLoadoutDialog.value != null ||
             _showImportDialog.value ||
             _activeSmartPopup.value != null
     }
@@ -795,6 +877,93 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         _activeSmartPopup.value = null
     }
 
+    // --- Game & Weapon Loadout Profiles ---
+
+    fun selectGameLoadout(loadoutId: String) {
+        val selected = repository.selectGameLoadout(loadoutId, equipCurrentWeapon = true) ?: return
+        val weapon = repository.activeWeaponClass.value
+        eventTracker.logEvent(
+            AppEventType.PRESET_EQUIPPED,
+            "studio",
+            mapOf(
+                "loadout_game" to selected.gameName,
+                "weapon_class" to weapon.name,
+                "source" to "studio_loadout"
+            )
+        )
+        triggerHapticFeedback(15)
+    }
+
+    fun selectWeaponSlot(weapon: WeaponClass) {
+        val equipped = repository.selectWeaponSlot(weapon) ?: return
+        val loadout = repository.getActiveLoadoutProfile()
+        eventTracker.logEvent(
+            AppEventType.PRESET_EQUIPPED,
+            "studio",
+            mapOf(
+                "loadout_game" to (loadout?.gameName ?: ""),
+                "weapon_class" to weapon.name,
+                "style" to equipped.style.name,
+                "source" to "studio_weapon_slot"
+            )
+        )
+        triggerHapticFeedback(15)
+    }
+
+    fun bindActiveConfigToCurrentWeaponSlot(): Boolean {
+        val loadout = repository.getActiveLoadoutProfile() ?: return false
+        val weapon = repository.activeWeaponClass.value
+        val saved = repository.bindActiveConfigToWeaponSlot(loadout.id, weapon)
+        if (saved) {
+            val weaponShort = getApplication<Application>().getString(weapon.shortCodeRes)
+            _presetFeedbackMessage.value = getApplication<Application>().getString(
+                R.string.loadout_bound_feedback,
+                loadout.gameName,
+                weaponShort
+            )
+            triggerHapticFeedback(20)
+        }
+        return saved
+    }
+
+    fun createGameLoadout(gameName: String, tag: String): Boolean {
+        val created = repository.createGameLoadout(gameName = gameName, tag = tag) ?: return false
+        _presetFeedbackMessage.value = getApplication<Application>().getString(
+            R.string.loadout_created_feedback,
+            created.gameName
+        )
+        eventTracker.logEvent(
+            AppEventType.PRESET_SAVED,
+            "studio",
+            mapOf("loadout_game" to created.gameName, "loadout_tag" to created.tag)
+        )
+        triggerHapticFeedback(20)
+        return true
+    }
+
+    fun renameGameLoadout(loadoutId: String, newName: String, newTag: String): Boolean {
+        val renamed = repository.renameGameLoadout(loadoutId, newName, newTag)
+        if (renamed) {
+            _presetFeedbackMessage.value = getApplication<Application>().getString(
+                R.string.loadout_updated_feedback,
+                newName.trim()
+            )
+        }
+        return renamed
+    }
+
+    fun deleteGameLoadout(loadoutId: String): Boolean {
+        val name = repository.gameLoadouts.value.firstOrNull { it.id == loadoutId }?.gameName ?: ""
+        val deleted = repository.deleteGameLoadout(loadoutId)
+        if (deleted) {
+            _presetFeedbackMessage.value = getApplication<Application>().getString(
+                R.string.loadout_deleted_feedback,
+                name
+            )
+        }
+        return deleted
+    }
+
     fun onSmartShareDismissedLater() {
         popupEngine.onShareDismissedLater(_currentScreen.value)
         _activeSmartPopup.value = null
@@ -811,21 +980,50 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         _selectedDifficulty.value = difficulty
     }
 
+    fun setDrillMode(mode: AimDrillMode) {
+        _selectedDrillMode.value = mode
+    }
+
+    fun clearAimHistory() {
+        viewModelScope.launch {
+            aimProgressRepository.clearHistory()
+        }
+    }
+
+    fun launchRecommendedDrill(mode: AimDrillMode, difficulty: AimDifficulty) {
+        _selectedDrillMode.value = mode
+        _selectedDifficulty.value = difficulty
+        startAimTrainer()
+    }
+
     fun startAimTrainer() {
         gameJob?.cancel()
+        motionJob?.cancel()
         pendingHighScorePopupCheck = false
         reactionTimes.clear()
         _lastHitFeedback.value = null
 
+        val mode = _selectedDrillMode.value
+        val difficulty = _selectedDifficulty.value
+
         eventTracker.logEvent(
             AppEventType.AIM_DRILL_STARTED,
             "trainer",
-            mapOf("difficulty" to _selectedDifficulty.value.name)
+            mapOf(
+                "difficulty" to difficulty.name,
+                "drill_mode" to mode.name
+            )
         )
 
-        val firstTarget = generateRandomTarget()
+        val initialTargets = when (mode) {
+            AimDrillMode.PRECISION_FLICK -> listOf(generateRandomTarget(mode = mode))
+            AimDrillMode.GRIDSHOT_3 -> generateInitialGridshotTargets()
+            AimDrillMode.MOVING_TRACKER -> listOf(generateRandomTarget(mode = mode))
+        }
+
         _gameState.value = AimGameStats(
             state = AimGameState.PLAYING,
+            drillMode = mode,
             score = 0,
             targetsHit = 0,
             totalTargets = 0,
@@ -834,8 +1032,14 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
             headshots = 0,
             currentStreak = 0,
             bestStreak = 0,
-            currentTarget = firstTarget
+            currentTarget = initialTargets.firstOrNull(),
+            activeTargets = initialTargets,
+            isNewPersonalBest = false
         )
+
+        if (mode == AimDrillMode.MOVING_TRACKER) {
+            startMovingTargetLoop()
+        }
 
         gameJob = viewModelScope.launch {
             for (sec in 19 downTo 0) {
@@ -847,7 +1051,12 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun dismissAimSummaryToIdle() {
-        _gameState.value = AimGameStats(state = AimGameState.IDLE)
+        motionJob?.cancel()
+        motionJob = null
+        _gameState.value = AimGameStats(
+            state = AimGameState.IDLE,
+            drillMode = _selectedDrillMode.value
+        )
         if (pendingHighScorePopupCheck) {
             pendingHighScorePopupCheck = false
             scheduleSmartPopupEvaluation(EngagementMoment.AIM_DRILL_HIGH_SCORE, delayMs = 450L)
@@ -857,14 +1066,24 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
     private fun cancelAimTrainer() {
         gameJob?.cancel()
         gameJob = null
-        _gameState.value = AimGameStats(state = AimGameState.IDLE)
+        motionJob?.cancel()
+        motionJob = null
+        _gameState.value = AimGameStats(
+            state = AimGameState.IDLE,
+            drillMode = _selectedDrillMode.value
+        )
     }
 
     fun onTargetHit(isHeadshot: Boolean = false) {
+        val targetId = _gameState.value.currentTarget?.id ?: return
+        onTargetHit(targetId = targetId, isHeadshot = isHeadshot)
+    }
+
+    fun onTargetHit(targetId: Long, isHeadshot: Boolean = false) {
         val current = _gameState.value
         if (current.state != AimGameState.PLAYING) return
 
-        val target = current.currentTarget ?: return
+        val target = current.activeTargets.firstOrNull { it.id == targetId } ?: return
         val reaction = (System.currentTimeMillis() - target.spawnTimeMs).coerceAtLeast(1L)
         reactionTimes.add(reaction)
         val avgReaction = reactionTimes.average().toLong()
@@ -874,10 +1093,11 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         val nextBestStreak = maxOf(current.bestStreak, nextStreak)
         val streakBonus = nextStreak * 15
         val headshotBonus = if (isHeadshot) 150 else 0
-        val points = 100 + speedBonus.toInt() + streakBonus + headshotBonus
+        val movingBonus = if (current.drillMode == AimDrillMode.MOVING_TRACKER) 40 else 0
+        val points = 100 + speedBonus.toInt() + streakBonus + headshotBonus + movingBonus
 
         _lastHitFeedback.value = HitFeedback(
-            id = System.currentTimeMillis(),
+            id = System.currentTimeMillis() * 31L + target.id,
             xFraction = target.xFraction,
             yFraction = target.yFraction,
             isHeadshot = isHeadshot,
@@ -886,7 +1106,14 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
 
         triggerHapticFeedback(if (isHeadshot) 30 else 15)
 
-        val nextTarget = generateRandomTarget()
+        val remainingTargets = current.activeTargets.filterNot { it.id == targetId }
+        val replacement = generateRandomTarget(
+            mode = current.drillMode,
+            existingTargets = remainingTargets,
+            avoidTarget = target
+        )
+        val nextTargets = remainingTargets + replacement
+
         _gameState.value = current.copy(
             score = current.score + points,
             targetsHit = current.targetsHit + 1,
@@ -895,7 +1122,8 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
             headshots = if (isHeadshot) current.headshots + 1 else current.headshots,
             currentStreak = nextStreak,
             bestStreak = nextBestStreak,
-            currentTarget = nextTarget
+            currentTarget = nextTargets.firstOrNull(),
+            activeTargets = nextTargets
         )
     }
 
@@ -912,11 +1140,69 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         )
     }
 
+    private fun startMovingTargetLoop() {
+        motionJob?.cancel()
+        motionJob = viewModelScope.launch {
+            var lastTickMs = System.currentTimeMillis()
+            while (isActive) {
+                delay(16L)
+                val nowMs = System.currentTimeMillis()
+                val dtSec = ((nowMs - lastTickMs).coerceIn(1L, 50L)) / 1000f
+                lastTickMs = nowMs
+
+                val current = _gameState.value
+                if (current.state != AimGameState.PLAYING || current.drillMode != AimDrillMode.MOVING_TRACKER) {
+                    break
+                }
+                if (current.activeTargets.isEmpty()) continue
+
+                val movedTargets = current.activeTargets.map { target ->
+                    var nextX = target.xFraction + target.vxPerSec * dtSec
+                    var nextY = target.yFraction + target.vyPerSec * dtSec
+                    var nextVx = target.vxPerSec
+                    var nextVy = target.vyPerSec
+
+                    if (nextX < 0.12f) {
+                        nextX = 0.12f
+                        nextVx = kotlin.math.abs(nextVx)
+                    } else if (nextX > 0.88f) {
+                        nextX = 0.88f
+                        nextVx = -kotlin.math.abs(nextVx)
+                    }
+
+                    if (nextY < 0.15f) {
+                        nextY = 0.15f
+                        nextVy = kotlin.math.abs(nextVy)
+                    } else if (nextY > 0.85f) {
+                        nextY = 0.85f
+                        nextVy = -kotlin.math.abs(nextVy)
+                    }
+
+                    target.copy(
+                        xFraction = nextX,
+                        yFraction = nextY,
+                        vxPerSec = nextVx,
+                        vyPerSec = nextVy
+                    )
+                }
+
+                _gameState.value = current.copy(
+                    currentTarget = movedTargets.firstOrNull(),
+                    activeTargets = movedTargets
+                )
+            }
+        }
+    }
+
     private fun endAimTrainer() {
         gameJob?.cancel()
+        motionJob?.cancel()
+        motionJob = null
+
         val finalStats = _gameState.value.copy(
             state = AimGameState.FINISHED,
-            currentTarget = null
+            currentTarget = null,
+            activeTargets = emptyList()
         )
         _gameState.value = finalStats
 
@@ -924,10 +1210,31 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
             ((finalStats.targetsHit.toFloat() / finalStats.totalTargets.toFloat()) * 100f).toInt()
         } else 0
 
+        val completedDifficulty = _selectedDifficulty.value
+        val completedMode = finalStats.drillMode
+
+        viewModelScope.launch {
+            val isNewPb = aimProgressRepository.recordCompletedDrill(
+                drillMode = completedMode.name,
+                difficulty = completedDifficulty.name,
+                score = finalStats.score,
+                targetsHit = finalStats.targetsHit,
+                totalTargets = finalStats.totalTargets,
+                accuracyPercent = accuracy,
+                avgReactionTimeMs = finalStats.avgReactionTimeMs,
+                headshots = finalStats.headshots,
+                bestStreak = finalStats.bestStreak
+            )
+            val current = _gameState.value
+            if (isNewPb && current.state == AimGameState.FINISHED && current.score == finalStats.score) {
+                _gameState.value = current.copy(isNewPersonalBest = true)
+            }
+        }
+
         eventTracker.logAimDrillCompleted(
             score = finalStats.score,
             accuracyPercent = accuracy,
-            difficulty = _selectedDifficulty.value.name,
+            difficulty = "${completedMode.name}_${completedDifficulty.name}",
             bestStreak = finalStats.bestStreak
         )
         triggerHapticFeedback(50)
@@ -938,20 +1245,69 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    private fun generateRandomTarget(): AimTarget {
-        val x = Random.nextFloat() * 0.72f + 0.14f
-        val y = Random.nextFloat() * 0.66f + 0.17f
-        val diffRange = _selectedDifficulty.value.targetRadiusRange
+    private fun generateInitialGridshotTargets(): List<AimTarget> {
+        val targets = mutableListOf<AimTarget>()
+        repeat(3) {
+            targets.add(
+                generateRandomTarget(
+                    mode = AimDrillMode.GRIDSHOT_3,
+                    existingTargets = targets
+                )
+            )
+        }
+        return targets
+    }
+
+    private fun generateRandomTarget(
+        mode: AimDrillMode = _selectedDrillMode.value,
+        existingTargets: List<AimTarget> = emptyList(),
+        avoidTarget: AimTarget? = null
+    ): AimTarget {
+        val minSpacing = if (mode == AimDrillMode.GRIDSHOT_3) 0.22f else 0.18f
+        val obstacles = if (avoidTarget != null) existingTargets + avoidTarget else existingTargets
+
+        var bestX = Random.nextFloat() * 0.72f + 0.14f
+        var bestY = Random.nextFloat() * 0.66f + 0.17f
+
+        for (attempt in 0 until 24) {
+            val candidateX = Random.nextFloat() * 0.72f + 0.14f
+            val candidateY = Random.nextFloat() * 0.66f + 0.17f
+            val isClear = obstacles.all { other ->
+                hypot((candidateX - other.xFraction).toDouble(), (candidateY - other.yFraction).toDouble()) >= minSpacing
+            }
+            if (isClear) {
+                bestX = candidateX
+                bestY = candidateY
+                break
+            }
+        }
+
+        val diff = _selectedDifficulty.value
+        val diffRange = diff.targetRadiusRange
         val radius = diffRange.start + Random.nextFloat() * (diffRange.endInclusive - diffRange.start)
         val isHeadshotRing = Random.nextFloat() < 0.30f
 
+        val (vx, vy) = if (mode == AimDrillMode.MOVING_TRACKER) {
+            val speed = when (diff) {
+                AimDifficulty.CASUAL -> 0.22f
+                AimDifficulty.OPERATOR -> 0.34f
+                AimDifficulty.APEX_PREDATOR -> 0.48f
+            }
+            val angleRad = Random.nextDouble(0.0, 2.0 * PI)
+            (cos(angleRad) * speed).toFloat() to (sin(angleRad) * speed).toFloat()
+        } else {
+            0f to 0f
+        }
+
         return AimTarget(
-            id = System.currentTimeMillis() + Random.nextInt(1000),
-            xFraction = x,
-            yFraction = y,
+            id = nextTargetId.incrementAndGet(),
+            xFraction = bestX,
+            yFraction = bestY,
             radiusDp = radius,
             spawnTimeMs = System.currentTimeMillis(),
-            isHeadshotRing = isHeadshotRing
+            isHeadshotRing = isHeadshotRing,
+            vxPerSec = vx,
+            vyPerSec = vy
         )
     }
 
@@ -981,6 +1337,7 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
     override fun onCleared() {
         super.onCleared()
         gameJob?.cancel()
+        motionJob?.cancel()
         delayedPopupJob?.cancel()
     }
 }

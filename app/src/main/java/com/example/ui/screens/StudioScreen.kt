@@ -4,12 +4,19 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -102,6 +109,7 @@ import com.example.ui.components.CrosshairColorPickerDialog
 import com.example.ui.components.CrosshairView
 import com.example.ui.components.CustomPresetsQuickSwitchSection
 import com.example.ui.components.GameBackgroundCanvas
+import com.example.ui.components.GameLoadoutSwitcherSection
 import com.example.ui.components.GettingStartedTooltipSequence
 import com.example.ui.components.InteractiveTargetTutorialOverlay
 import com.example.ui.components.RealTimeColorPickerPanel
@@ -131,6 +139,9 @@ fun StudioScreen(
     val isOverlayPermissionGranted by viewModel.isOverlayPermissionGranted.collectAsState()
     val recentColors by viewModel.recentCustomColors.collectAsState()
     val savedPresets by viewModel.savedPresets.collectAsState()
+    val gameLoadouts by viewModel.gameLoadouts.collectAsState()
+    val activeLoadoutId by viewModel.activeLoadoutId.collectAsState()
+    val activeWeaponClass by viewModel.activeWeaponClass.collectAsState()
 
     val context = LocalContext.current
     var showBatteryGuide by remember { mutableStateOf(false) }
@@ -196,6 +207,22 @@ fun StudioScreen(
                 onShowTutorial = { showInteractiveTutorial = true },
                 onTestRange = onNavigateToTrainer,
                 onOpenColorPicker = { showColorPickerDialog = true }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            GameLoadoutSwitcherSection(
+                loadouts = gameLoadouts,
+                activeLoadoutId = activeLoadoutId,
+                activeWeaponClass = activeWeaponClass,
+                activeConfig = config,
+                onSelectLoadout = { id -> viewModel.selectGameLoadout(id) },
+                onSelectWeapon = { weapon -> viewModel.selectWeaponSlot(weapon) },
+                onBindActiveToSlot = { viewModel.bindActiveConfigToCurrentWeaponSlot() },
+                onShareLoadout = { loadout -> viewModel.openShareLoadoutDialog(loadout) },
+                onCreateLoadout = { name, tag -> viewModel.createGameLoadout(name, tag) },
+                onRenameLoadout = { id, name, tag -> viewModel.renameGameLoadout(id, name, tag) },
+                onDeleteLoadout = { id -> viewModel.deleteGameLoadout(id) }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -321,7 +348,7 @@ fun StudioScreen(
                         ),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                         modifier = Modifier
-                            .height(44.dp)
+                            .height(48.dp)
                             .testTag("studio_save_preset_btn")
                     ) {
                         Text(text = stringResource(R.string.save_btn), fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -338,7 +365,11 @@ fun StudioScreen(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            if (isOverlayActive) {
+            AnimatedVisibility(
+                visible = isOverlayActive,
+                enter = fadeIn(tween(200)) + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy), initialScale = 0.72f),
+                exit = fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.72f)
+            ) {
                 FloatingActionButton(
                     onClick = { showBatteryGuide = true },
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -373,11 +404,20 @@ fun StudioScreen(
                     .tvFocusable(CircleShape, MaterialTheme.colorScheme.primary)
                     .testTag("fab_toggle_overlay")
             ) {
-                Icon(
-                    imageVector = if (isOverlayActive) Icons.Default.PowerSettingsNew else Icons.Default.Layers,
-                    contentDescription = stringResource(R.string.cd_toggle_overlay),
-                    modifier = Modifier.size(24.dp)
-                )
+                AnimatedContent(
+                    targetState = isOverlayActive,
+                    transitionSpec = {
+                        (fadeIn(tween(180)) + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy), initialScale = 0.65f)) togetherWith
+                            (fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.65f))
+                    },
+                    label = "fab_overlay_icon"
+                ) { active ->
+                    Icon(
+                        imageVector = if (active) Icons.Default.PowerSettingsNew else Icons.Default.Layers,
+                        contentDescription = stringResource(R.string.cd_toggle_overlay),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
         }
     }
@@ -407,13 +447,26 @@ fun MasterOverlayCard(
     onToggle: () -> Unit,
     onCalibrate: () -> Unit
 ) {
+    val borderColor by animateColorAsState(
+        targetValue = if (isOverlayActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+        animationSpec = tween(240),
+        label = "master_card_border_color"
+    )
+    val borderWidth by animateDpAsState(
+        targetValue = if (isOverlayActive) 1.5.dp else 1.dp,
+        animationSpec = tween(220),
+        label = "master_card_border_width"
+    )
+    val statusDotColor by animateColorAsState(
+        targetValue = if (isOverlayActive) NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+        animationSpec = tween(220),
+        label = "master_status_dot"
+    )
+
     Card(
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(
-            width = if (isOverlayActive) 1.5.dp else 1.dp,
-            color = if (isOverlayActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-        ),
+        border = BorderStroke(width = borderWidth, color = borderColor),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
@@ -431,10 +484,7 @@ fun MasterOverlayCard(
                             modifier = Modifier
                                 .size(9.dp)
                                 .clip(CircleShape)
-                                .background(
-                                    if (isOverlayActive) NeonGreen
-                                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
-                                )
+                                .background(statusDotColor)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
