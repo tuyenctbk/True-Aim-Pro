@@ -99,6 +99,7 @@ import com.example.ui.theme.MinimalAmber
 import com.example.ui.theme.MinimalGreen
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.SolarYellow
+import com.example.util.SystemIntentHelper
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -508,11 +509,7 @@ fun GuidesAndSettingsScreen(
                     Spacer(modifier = Modifier.height(14.dp))
                     Button(
                         onClick = {
-                            val intent = Intent(
-                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                Uri.parse("package:${context.packageName}")
-                            )
-                            context.startActivity(intent)
+                            SystemIntentHelper.openOverlayPermissionSettings(context)
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,

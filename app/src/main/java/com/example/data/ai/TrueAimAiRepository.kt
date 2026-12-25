@@ -28,6 +28,7 @@ import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -198,7 +199,9 @@ class TrueAimAiRepository(
                 canRetryEcoLite = !startWithEco && byokKey.isBlank()
             )
         } catch (e: CancellationException) {
-            quotaManager.refundCredit(AiFeatureType.ARCHITECT)
+            withContext(NonCancellable) {
+                quotaManager.refundCredit(AiFeatureType.ARCHITECT)
+            }
             throw e
         } catch (e: Exception) {
             quotaManager.refundCredit(AiFeatureType.ARCHITECT)
@@ -311,7 +314,9 @@ class TrueAimAiRepository(
                 canRetryEcoLite = !startWithEco && byokKey.isBlank()
             )
         } catch (e: CancellationException) {
-            quotaManager.refundCredit(AiFeatureType.VISION)
+            withContext(NonCancellable) {
+                quotaManager.refundCredit(AiFeatureType.VISION)
+            }
             throw e
         } catch (e: Exception) {
             quotaManager.refundCredit(AiFeatureType.VISION)
@@ -437,7 +442,9 @@ class TrueAimAiRepository(
                 canRetryEcoLite = !startWithEco && byokKey.isBlank()
             )
         } catch (e: CancellationException) {
-            quotaManager.refundCredit(AiFeatureType.COACH)
+            withContext(NonCancellable) {
+                quotaManager.refundCredit(AiFeatureType.COACH)
+            }
             throw e
         } catch (e: Exception) {
             quotaManager.refundCredit(AiFeatureType.COACH)

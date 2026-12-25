@@ -761,9 +761,9 @@ class CrosshairViewModel(application: Application) : AndroidViewModel(applicatio
         }
         if (!isOverlayActive.value) {
             repository.setOverlayActive(true)
-            CrosshairOverlayService.start(context)
         }
         CrosshairOverlayService.toggleCalibrate(context)
+        CrosshairTileService.requestTileRefresh(context)
         triggerHapticFeedback(25)
     }
 

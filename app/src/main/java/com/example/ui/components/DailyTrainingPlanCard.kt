@@ -23,6 +23,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -30,8 +32,6 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.TrackChanges
-import androidx.compose.material.icons.filled.TrendingDown
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -240,7 +240,7 @@ fun DailyTrainingPlanCard(
                         label = stringResource(R.string.daily_plan_trend_score_label),
                         value = stringResource(R.string.aim_trend_delta_pts_format, "$sign$scoreDelta"),
                         accent = if (scoreDelta >= 0) NeonGreen else LaserCrimson,
-                        icon = if (scoreDelta >= 0) Icons.Default.TrendingUp else Icons.Default.TrendingDown
+                        icon = if (scoreDelta >= 0) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown
                     )
                 }
                 val rxDelta = insight.reactionDeltaMs
@@ -250,7 +250,7 @@ fun DailyTrainingPlanCard(
                         label = stringResource(R.string.daily_plan_trend_reaction_label),
                         value = stringResource(R.string.aim_trend_delta_ms_format, "$sign$rxDelta"),
                         accent = if (rxDelta <= 0) NeonGreen else LaserCrimson,
-                        icon = if (rxDelta <= 0) Icons.Default.TrendingUp else Icons.Default.TrendingDown
+                        icon = if (rxDelta <= 0) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown
                     )
                 }
                 TrendDeltaChip(

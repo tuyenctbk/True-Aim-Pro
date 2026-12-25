@@ -47,6 +47,12 @@ data class CrosshairConfig(
 ) {
     fun normalizedForPreset(): CrosshairConfig = copy(
         sizeDp = sizeDp.coerceIn(14f, 90f),
+        thicknessDp = thicknessDp.coerceIn(1f, 12f),
+        gapDp = gapDp.coerceIn(0f, 40f),
+        centerDotSizeDp = centerDotSizeDp.coerceIn(1f, 15f),
+        outlineThicknessDp = outlineThicknessDp.coerceIn(0.5f, 6f),
+        offsetX = offsetX.coerceIn(-120, 120),
+        offsetY = offsetY.coerceIn(-120, 120),
         opacity = opacity.coerceIn(0.10f, 1.00f),
         rotationDeg = ((rotationDeg % 360f) + 360f) % 360f,
         primaryColorHex = primaryColorHex or 0xFF000000L,

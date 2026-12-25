@@ -24,13 +24,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -229,7 +229,7 @@ fun AimProgressDashboard(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ShowChart,
+                            imageVector = Icons.AutoMirrored.Filled.ShowChart,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(28.dp)
@@ -447,7 +447,7 @@ private fun ModePersonalBestCard(
         ),
         modifier = modifier
             .clickable(onClick = onClick)
-            .testTag("mode_pb_card_${mode.name.lowercase()}")
+            .testTag("mode_pb_card_${mode.name.lowercase(Locale.ROOT)}")
     ) {
         Column(
             modifier = Modifier
@@ -544,7 +544,7 @@ private fun PerformanceTrendChartCard(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Default.ShowChart,
+                        imageVector = Icons.AutoMirrored.Filled.ShowChart,
                         contentDescription = null,
                         tint = lineColor,
                         modifier = Modifier.size(18.dp)
@@ -595,7 +595,7 @@ private fun PerformanceTrendChartCard(
                         label = stringResource(mode.shortLabelRes),
                         selected = filterMode == mode,
                         onClick = { onFilterModeChanged(mode) },
-                        testTag = "trend_filter_${mode.name.lowercase()}"
+                        testTag = "trend_filter_${mode.name.lowercase(Locale.ROOT)}"
                     )
                 }
             }

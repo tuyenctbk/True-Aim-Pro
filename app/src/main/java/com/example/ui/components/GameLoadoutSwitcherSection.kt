@@ -73,6 +73,7 @@ import com.example.model.WeaponClass
 import com.example.ui.theme.ArenaDarkCanvas
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.NeonGreen
+import java.util.Locale
 
 @Composable
 fun GameLoadoutSwitcherSection(
@@ -484,7 +485,7 @@ private fun WeaponSlotTile(
             .background(tileBg)
             .border(width = tileBorderW, color = tileBorder, shape = RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
-            .testTag("loadout_weapon_${weapon.name.lowercase()}")
+            .testTag("loadout_weapon_${weapon.name.lowercase(Locale.ROOT)}")
             .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

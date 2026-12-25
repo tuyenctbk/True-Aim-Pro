@@ -13,6 +13,7 @@ import com.example.model.CrosshairStyle
 import com.example.model.GameLoadoutProfile
 import com.example.model.StarterGameLoadouts
 import com.example.model.WeaponClass
+import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +61,8 @@ class CrosshairRepository private constructor(context: Context) {
     private var localPresetVersion = 0L
     private val loadoutStateLock = Any()
     private var localLoadoutVersion = 0L
+    @Volatile
+    private var loadoutsSeeded = false
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var sessionTimerJob: Job? = null
@@ -117,10 +120,9 @@ class CrosshairRepository private constructor(context: Context) {
             }
         }
         repositoryScope.launch(presetWriteDispatcher) {
-            if (gameLoadoutDao.getLoadoutCount() == 0) {
-                val starters = StarterGameLoadouts.createDefaults(appContext)
-                gameLoadoutDao.upsertAll(starters.map { it.toEntity() })
-            }
+            ensureLoadoutsSeeded()
+        }
+        repositoryScope.launch {
             gameLoadoutDao.getAllLoadouts().collectLatest { entities ->
                 val profiles = entities.map { it.toDomain() }
                 if (profiles.isNotEmpty()) {
@@ -139,6 +141,16 @@ class CrosshairRepository private constructor(context: Context) {
         }
     }
 
+    private suspend fun ensureLoadoutsSeeded() {
+        if (!loadoutsSeeded) {
+            if (gameLoadoutDao.getLoadoutCount() == 0) {
+                val starters = StarterGameLoadouts.createDefaults(appContext)
+                gameLoadoutDao.upsertAll(starters.map { it.toEntity() })
+            }
+            loadoutsSeeded = true
+        }
+    }
+
     private fun applyOptimisticPresetWrite(
         optimisticUpdate: (List<CrosshairConfig>) -> List<CrosshairConfig>,
         dbWrite: suspend () -> Unit
@@ -149,6 +161,7 @@ class CrosshairRepository private constructor(context: Context) {
             nextVersion
         }
         repositoryScope.launch(presetWriteDispatcher) {
+            ensureLoadoutsSeeded()
             dbWrite()
             val snapshot = presetDao.getAllPresetsSnapshot().map { it.toCrosshairConfig() }
             synchronized(presetStateLock) {
@@ -190,6 +203,10 @@ class CrosshairRepository private constructor(context: Context) {
             averageSessionDurationSeconds = if (newSessions > 0) baseTotalSec / newSessions else 0L
         )
 
+        launchSessionTimerLoop(baseTotalSec = baseTotalSec, sessionsCount = newSessions)
+    }
+
+    private fun launchSessionTimerLoop(baseTotalSec: Long, sessionsCount: Int) {
         sessionTimerJob?.cancel()
         sessionTimerJob = repositoryScope.launch {
             var tickCount = 0
@@ -204,10 +221,10 @@ class CrosshairRepository private constructor(context: Context) {
                     prefs.edit().putLong("total_active_time_sec", liveTotalSec).apply()
                 }
 
-                val avgSec = if (newSessions > 0) liveTotalSec / newSessions else 0L
+                val avgSec = if (sessionsCount > 0) liveTotalSec / sessionsCount else 0L
                 _usageStats.value = _usageStats.value.copy(
                     totalActiveTimeSeconds = liveTotalSec,
-                    totalSessionsCount = newSessions,
+                    totalSessionsCount = sessionsCount,
                     currentSessionDurationSeconds = elapsedSec,
                     averageSessionDurationSeconds = avgSec
                 )
@@ -347,19 +364,23 @@ class CrosshairRepository private constructor(context: Context) {
 
     fun resetUsageStats() {
         val wasActive = _isOverlayActive.value
+        val nextSessions = if (wasActive) 1 else 0
         if (wasActive) {
             currentSessionStartTimeMs = System.currentTimeMillis()
         }
         prefs.edit()
             .putLong("total_active_time_sec", 0L)
-            .putInt("total_sessions_count", if (wasActive) 1 else 0)
+            .putInt("total_sessions_count", nextSessions)
             .apply()
         _usageStats.value = _usageStats.value.copy(
             totalActiveTimeSeconds = 0L,
-            totalSessionsCount = if (wasActive) 1 else 0,
+            totalSessionsCount = nextSessions,
             currentSessionDurationSeconds = 0L,
             averageSessionDurationSeconds = 0L
         )
+        if (wasActive) {
+            launchSessionTimerLoop(baseTotalSec = 0L, sessionsCount = 1)
+        }
         eventTracker.logEvent(AppEventType.SETTINGS_RESET, "settings", mapOf("target" to "usage_stats"))
     }
 
@@ -536,7 +557,7 @@ class CrosshairRepository private constructor(context: Context) {
         val existing = _gameLoadouts.value.firstOrNull { it.id == loadoutId } ?: return false
         val weaponShort = appContext.getString(weapon.shortCodeRes)
         val boundConfig = _activeConfig.value.normalizedForPreset().copy(
-            id = "${existing.id}_${weapon.name.lowercase()}",
+            id = "${existing.id}_${weapon.name.lowercase(Locale.ROOT)}",
             name = "${existing.gameName} • $weaponShort"
         )
         val updated = existing.withWeaponConfig(weapon, boundConfig)
@@ -631,6 +652,12 @@ class CrosshairRepository private constructor(context: Context) {
             optimisticUpdate = { current -> current.map { if (it.id == loadoutId) updated else it } },
             dbWrite = { gameLoadoutDao.upsertLoadout(updated.toEntity()) }
         )
+        if (_activeLoadoutId.value == loadoutId) {
+            val activeWeapon = _activeWeaponClass.value
+            if (_activeConfig.value.id == existing.configFor(activeWeapon).id) {
+                updateActiveConfig(_activeConfig.value.copy(name = updated.configFor(activeWeapon).name))
+            }
+        }
         return true
     }
 
@@ -663,6 +690,7 @@ class CrosshairRepository private constructor(context: Context) {
             nextVersion
         }
         repositoryScope.launch(presetWriteDispatcher) {
+            ensureLoadoutsSeeded()
             dbWrite()
             val snapshot = gameLoadoutDao.getAllLoadoutsSnapshot().map { it.toDomain() }
             synchronized(loadoutStateLock) {

@@ -1,5 +1,6 @@
 package com.example.service
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -224,6 +225,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                     }
                     autoMinimizeJob?.cancel()
                     isQuickPillMinimizedState.value = true
+                    snapQuickPillToDockEdge(hudPrefs.quickPillDockedRight)
                 } else if (!hudPrefs.autoMinimizeEnabled) {
                     autoMinimizeJob?.cancel()
                     isQuickPillMinimizedState.value = false
@@ -381,6 +383,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
 
     private fun dpToPx(dp: Float): Int = (dp * resources.displayMetrics.density).roundToInt()
 
+    @SuppressLint("RtlHardcoded")
     private fun snapQuickPillToDockEdge(dockRight: Boolean) {
         val view = quickToggleView ?: return
         val params = quickToggleParams ?: return
@@ -388,7 +391,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         val viewH = view.height.takeIf { it > 0 } ?: dpToPx(48f)
         val clampedY = params.y.coerceIn(dpToPx(24f), (screenH - viewH - dpToPx(24f)).coerceAtLeast(dpToPx(24f)))
 
-        params.gravity = Gravity.TOP or if (dockRight) Gravity.END else Gravity.START
+        params.gravity = Gravity.TOP or if (dockRight) Gravity.RIGHT else Gravity.LEFT
         params.x = 0
         params.y = clampedY
         isQuickPillDockedRightState.value = dockRight
@@ -416,6 +419,8 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
             }
 
             ACTION_TOGGLE_CALIBRATE -> {
+                repository.setOverlayActive(true)
+                CrosshairTileService.requestTileRefresh(this)
                 if (repository.hudPreferences.value.isHudLocked) {
                     repository.setHudLocked(false)
                 }
@@ -463,9 +468,15 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         sensorManager?.unregisterListener(this)
         shakeRestoreJob?.cancel()
         autoMinimizeJob?.cancel()
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        if (lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        }
+        if (lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        }
+        if (lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.CREATED)) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        }
 
         crosshairView?.let { runCatching { windowManager.removeView(it) } }
         calibrateView?.let { runCatching { windowManager.removeView(it) } }
@@ -649,6 +660,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         }
     }
 
+    @SuppressLint("RtlHardcoded")
     private fun showCalibrateWidget() {
         if (calibrateView != null) return
 
@@ -664,7 +676,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            gravity = Gravity.TOP or Gravity.LEFT
             x = initialX
             y = initialY
         }
@@ -857,6 +869,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         calibrateParams = null
     }
 
+    @SuppressLint("RtlHardcoded")
     private fun showQuickToggleFloatingWidget() {
         if (quickToggleView != null) return
 
@@ -872,7 +885,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or if (dockedRight) Gravity.END else Gravity.START
+            gravity = Gravity.TOP or if (dockedRight) Gravity.RIGHT else Gravity.LEFT
             x = if (hudPrefs.edgeSnapEnabled) 0 else dpToPx(12f)
             y = hudPrefs.quickPillY.coerceAtLeast(dpToPx(24f))
         }
@@ -893,8 +906,8 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                 when (ev.action) {
                     MotionEvent.ACTION_DOWN -> {
                         val (sw, _) = getDisplayBoundsPx()
-                        val isEndGravity = (params.gravity and Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.END
-                        startLeftX = if (isEndGravity) (sw - width - params.x).coerceAtLeast(0) else params.x
+                        val isRightGravity = (params.gravity and Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.RIGHT
+                        startLeftX = if (isRightGravity) (sw - width - params.x).coerceAtLeast(0) else params.x
                         startTopY = params.y
                         initialTouchX = ev.rawX
                         initialTouchY = ev.rawY
@@ -906,8 +919,8 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                         val dy = abs(ev.rawY - initialTouchY)
                         if (dx > 12f || dy > 12f) {
                             isDragging = true
-                            // Normalize to TOP|START during active drag for direct 1:1 finger tracking
-                            params.gravity = Gravity.TOP or Gravity.START
+                            // Normalize to TOP|LEFT during active drag for direct 1:1 finger tracking
+                            params.gravity = Gravity.TOP or Gravity.LEFT
                             params.x = startLeftX
                             params.y = startTopY
                             autoMinimizeJob?.cancel()
@@ -947,7 +960,7 @@ class CrosshairOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                             val clampedY = params.y.coerceIn(dpToPx(24f), maxY)
 
                             if (repository.hudPreferences.value.edgeSnapEnabled) {
-                                params.gravity = Gravity.TOP or if (snapRight) Gravity.END else Gravity.START
+                                params.gravity = Gravity.TOP or if (snapRight) Gravity.RIGHT else Gravity.LEFT
                                 params.x = 0
                                 params.y = clampedY
                             } else {

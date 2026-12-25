@@ -317,6 +317,12 @@ object ShareCodeCodec {
                     )
                 )
             } else {
+                val hasRecognizedKey = obj.has("style") ||
+                    obj.has("sizeDp") ||
+                    obj.has("primaryColorHex") ||
+                    obj.has("thicknessDp") ||
+                    obj.has("gapDp")
+                if (!hasRecognizedKey) return null
                 DecodedSharePayload.Reticle(
                     parseReticleJson(obj, "imported_${System.currentTimeMillis()}", defaultReticleName)
                 )
@@ -364,10 +370,21 @@ object ShareCodeCodec {
     }
 
     private fun writeBoundedUtf8(out: DataOutputStream, value: String, maxChars: Int) {
-        val bounded = value.trim().take(maxChars).toByteArray(StandardCharsets.UTF_8)
-        val safeLen = bounded.size.coerceAtMost(96)
-        out.writeByte(safeLen)
-        out.write(bounded, 0, safeLen)
+        val trimmed = value.trim().take(maxChars)
+        val sb = StringBuilder()
+        var i = 0
+        while (i < trimmed.length) {
+            val cp = trimmed.codePointAt(i)
+            val charCount = Character.charCount(cp)
+            val candidate = String(Character.toChars(cp))
+            val nextLen = (sb.toString() + candidate).toByteArray(StandardCharsets.UTF_8).size
+            if (nextLen > 96) break
+            sb.append(candidate)
+            i += charCount
+        }
+        val bounded = sb.toString().toByteArray(StandardCharsets.UTF_8)
+        out.writeByte(bounded.size)
+        out.write(bounded, 0, bounded.size)
     }
 
     private fun readBoundedUtf8(input: DataInputStream, maxChars: Int): String {

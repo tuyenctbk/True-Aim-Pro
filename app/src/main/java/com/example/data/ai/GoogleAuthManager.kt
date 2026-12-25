@@ -15,6 +15,7 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.CancellationException
@@ -47,6 +48,7 @@ object GoogleAuthManager {
     }
 
     suspend fun attemptAutoSignIn(context: Context): Boolean {
+        if (FirebaseApp.getApps(context).isEmpty()) return false
         if (Firebase.auth.currentUser != null) return true
         val clientId = resolveDefaultWebClientId(context) ?: return false
         val googleIdOption = GetGoogleIdOption.Builder()
@@ -82,6 +84,9 @@ object GoogleAuthManager {
     }
 
     suspend fun signInInteractive(context: Context): SignInOutcome {
+        if (FirebaseApp.getApps(context).isEmpty()) {
+            return SignInOutcome.Failure(context.getString(R.string.ai_auth_config_missing))
+        }
         val clientId = resolveDefaultWebClientId(context)
             ?: return SignInOutcome.Failure(context.getString(R.string.ai_auth_config_missing))
         val activity = context.findActivity()
@@ -125,7 +130,9 @@ object GoogleAuthManager {
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to clear credential state: ${e.message}")
             } finally {
-                Firebase.auth.signOut()
+                if (FirebaseApp.getApps(context).isNotEmpty()) {
+                    runCatching { Firebase.auth.signOut() }
+                }
             }
         }
     }

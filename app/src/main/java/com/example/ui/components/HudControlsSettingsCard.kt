@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddToHomeScreen
+import androidx.compose.material.icons.automirrored.filled.AddToHomeScreen
 import androidx.compose.material.icons.filled.BorderHorizontal
 import androidx.compose.material.icons.filled.DashboardCustomize
 import androidx.compose.material.icons.filled.Dock
@@ -98,20 +98,28 @@ fun HudControlsSettingsCard(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         val statusBarManager = context.getSystemService(StatusBarManager::class.java)
                         if (statusBarManager != null) {
-                            statusBarManager.requestAddTileService(
-                                ComponentName(context, CrosshairTileService::class.java),
-                                context.getString(R.string.qs_tile_label),
-                                Icon.createWithResource(context, R.drawable.ic_stat_crosshair),
-                                ContextCompat.getMainExecutor(context)
-                            ) { resultCode ->
-                                val msgRes = when (resultCode) {
-                                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ->
-                                        R.string.qs_tile_added_toast
-                                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED ->
-                                        R.string.qs_tile_already_added_toast
-                                    else -> R.string.qs_tile_manual_hint
+                            runCatching {
+                                statusBarManager.requestAddTileService(
+                                    ComponentName(context, CrosshairTileService::class.java),
+                                    context.getString(R.string.qs_tile_label),
+                                    Icon.createWithResource(context, R.drawable.ic_stat_crosshair),
+                                    ContextCompat.getMainExecutor(context)
+                                ) { resultCode ->
+                                    val msgRes = when (resultCode) {
+                                        StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ->
+                                            R.string.qs_tile_added_toast
+                                        StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED ->
+                                            R.string.qs_tile_already_added_toast
+                                        else -> R.string.qs_tile_manual_hint
+                                    }
+                                    Toast.makeText(context, context.getString(msgRes), Toast.LENGTH_SHORT).show()
                                 }
-                                Toast.makeText(context, context.getString(msgRes), Toast.LENGTH_SHORT).show()
+                            }.onFailure {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.qs_tile_manual_hint),
+                                    Toast.LENGTH_LONG
+                                ).show()
                             }
                         } else {
                             Toast.makeText(
@@ -139,7 +147,7 @@ fun HudControlsSettingsCard(
                     .testTag("add_qs_tile_btn")
             ) {
                 Icon(
-                    imageVector = Icons.Default.AddToHomeScreen,
+                    imageVector = Icons.AutoMirrored.Filled.AddToHomeScreen,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )

@@ -87,6 +87,7 @@ import com.example.ui.theme.LaserCrimson
 import com.example.ui.theme.MinimalAmber
 import com.example.ui.theme.MinimalGreen
 import com.example.ui.theme.MonoFontFamily
+import com.example.util.SystemIntentHelper
 
 @Composable
 fun SavePresetDialog(
@@ -1073,11 +1074,7 @@ fun PermissionExplanationDialog(
                     Button(
                         onClick = {
                             onDismiss()
-                            val intent = Intent(
-                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                Uri.parse("package:${context.packageName}")
-                            )
-                            context.startActivity(intent)
+                            SystemIntentHelper.openOverlayPermissionSettings(context)
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
@@ -1276,8 +1273,7 @@ fun ShareCrosshairDialog(
                         putExtra(Intent.EXTRA_TEXT, shareMsgFormat)
                         type = "text/plain"
                     }
-                    val shareIntent = Intent.createChooser(sendIntent, shareTitle)
-                    context.startActivity(shareIntent)
+                    SystemIntentHelper.launchChooserSafely(context, sendIntent, shareTitle)
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,

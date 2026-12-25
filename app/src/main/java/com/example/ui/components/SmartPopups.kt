@@ -60,6 +60,7 @@ import com.example.R
 import com.example.data.engagement.SmartPopupProposal
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.SolarYellow
+import com.example.util.SystemIntentHelper
 
 @Composable
 fun SmartUpdateAppDialog(
@@ -543,7 +544,5 @@ fun shareAppWithSquad(context: Context) {
         putExtra(Intent.EXTRA_TEXT, shareBody)
         type = "text/plain"
     }
-    context.startActivity(
-        Intent.createChooser(sendIntent, context.getString(R.string.share_app_title))
-    )
+    SystemIntentHelper.launchChooserSafely(context, sendIntent, context.getString(R.string.share_app_title))
 }

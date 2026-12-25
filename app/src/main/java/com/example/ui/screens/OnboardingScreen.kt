@@ -98,6 +98,7 @@ import com.example.ui.theme.MinimalAmber
 import com.example.ui.theme.MinimalGreen
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.NeonGreen
+import com.example.util.SystemIntentHelper
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -201,11 +202,7 @@ fun OnboardingScreen(
                 3 -> OnboardingSlidePermissions(
                     isPermissionGranted = isPermissionGranted,
                     onRequestPermission = {
-                        val intent = Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:${context.packageName}")
-                        )
-                        context.startActivity(intent)
+                        SystemIntentHelper.openOverlayPermissionSettings(context)
                         onRefreshPermission()
                     }
                 )

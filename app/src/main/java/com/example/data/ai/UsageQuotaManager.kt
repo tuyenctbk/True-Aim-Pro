@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.annotation.Keep
 import com.example.R
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
@@ -125,15 +126,13 @@ data class QuotaSnapshot(
  */
 class UsageQuotaManager internal constructor(
     context: Context,
-    private val db: FirebaseFirestore,
-    private val auth: FirebaseAuth
+    private val db: FirebaseFirestore?,
+    private val auth: FirebaseAuth?
 ) {
     private constructor(context: Context) : this(
         context = context.applicationContext,
-        db = FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id)
-        ),
-        auth = Firebase.auth
+        db = tryResolveFirestore(context.applicationContext),
+        auth = tryResolveAuth(context.applicationContext)
     )
 
     private val appContext = context.applicationContext
@@ -159,8 +158,8 @@ class UsageQuotaManager internal constructor(
 
     init {
         ensureLocalRollover()
-        auth.addAuthStateListener(authListener)
-        auth.currentUser?.uid?.takeIf { it.isNotBlank() }?.let { uid ->
+        auth?.addAuthStateListener(authListener)
+        auth?.currentUser?.uid?.takeIf { it.isNotBlank() }?.let { uid ->
             attachCloudListener(uid)
         }
     }
@@ -182,17 +181,17 @@ class UsageQuotaManager internal constructor(
     }
 
     private fun dailyDocRef(uid: String) =
-        db.collection("users").document(uid)
-            .collection("usageQuota").document(DAILY_DOC_ID)
+        db?.collection("users")?.document(uid)
+            ?.collection("usageQuota")?.document(DAILY_DOC_ID)
 
     private fun attachCloudListener(uid: String) {
         detachCloudListener()
-        val docRef = dailyDocRef(uid)
+        val docRef = dailyDocRef(uid) ?: return
         val path = docRef.path
 
-        val user = auth.currentUser
+        val user = auth?.currentUser
         _quota.value = _quota.value.copy(
-            isSignedIn = true,
+            isSignedIn = user != null,
             userDisplayName = user?.displayName,
             userEmail = user?.email,
             cloudSyncError = null
@@ -206,7 +205,7 @@ class UsageQuotaManager internal constructor(
                         .firstOrNull()
                     if (firestoreError == null && error is CancellationException) throw error
                     val exceptionToLog = firestoreError ?: (error as? Exception)
-                    if (exceptionToLog != null && auth.currentUser?.uid == uid) {
+                    if (exceptionToLog != null && auth?.currentUser?.uid == uid) {
                         handleFirestoreError(exceptionToLog, OperationType.GET, path)
                     }
                     _quota.value = _quota.value.copy(
@@ -231,7 +230,7 @@ class UsageQuotaManager internal constructor(
                                 }
                             } else {
                                 persistToLocalMirror(doc)
-                                val currentUser = auth.currentUser
+                                val currentUser = auth?.currentUser
                                 _quota.value = QuotaSnapshot(
                                     dateIso = doc.dateIso,
                                     architectUsed = doc.architectUsed,
@@ -259,7 +258,7 @@ class UsageQuotaManager internal constructor(
      * before executing partial update mutations (prevents NOT_FOUND or stale-date rule denials).
      */
     private suspend fun ensureRemoteDailyDocReady(uid: String, today: String): UsageQuotaDoc? {
-        val docRef = dailyDocRef(uid)
+        val docRef = dailyDocRef(uid) ?: return null
         val path = docRef.path
         return try {
             val snap = docRef.get().await()
@@ -299,7 +298,7 @@ class UsageQuotaManager internal constructor(
     }
 
     private suspend fun initializeRemoteDailyDoc(uid: String, today: String): Result<Unit> {
-        val docRef = dailyDocRef(uid)
+        val docRef = dailyDocRef(uid) ?: return Result.failure(IllegalStateException("Firestore unavailable"))
         val path = docRef.path
         return try {
             val local = _quota.value
@@ -331,7 +330,7 @@ class UsageQuotaManager internal constructor(
         today: String,
         preservedEcoLiteMode: Boolean
     ): Result<Unit> {
-        val docRef = dailyDocRef(uid)
+        val docRef = dailyDocRef(uid) ?: return Result.failure(IllegalStateException("Firestore unavailable"))
         val path = docRef.path
         return try {
             val updateMap = mapOf(
@@ -373,8 +372,8 @@ class UsageQuotaManager internal constructor(
             if (current.hasByokKey) return@withLock true
             if (current.remainingCredits <= 0) return@withLock false
 
-            val uid = auth.currentUser?.uid
-            if (!uid.isNullOrBlank()) {
+            val uid = auth?.currentUser?.uid
+            if (!uid.isNullOrBlank() && db != null) {
                 val txOutcome = runAtomicUsageConsumeTransaction(uid, feature, recordCascade)
                 if (txOutcome != null) {
                     val (allowed, syncedSnapshot) = txOutcome
@@ -400,8 +399,8 @@ class UsageQuotaManager internal constructor(
         val current = _quota.value
         if (current.hasByokKey) return@withLock
 
-        val uid = auth.currentUser?.uid
-        if (!uid.isNullOrBlank()) {
+        val uid = auth?.currentUser?.uid
+        if (!uid.isNullOrBlank() && db != null) {
             val syncedSnapshot = runAtomicUsageRefundTransaction(uid, feature)
             if (syncedSnapshot != null) {
                 _quota.value = syncedSnapshot
@@ -420,8 +419,8 @@ class UsageQuotaManager internal constructor(
 
     suspend fun recordFallbackCascade() = mutationMutex.withLock {
         val current = _quota.value
-        val uid = auth.currentUser?.uid
-        if (!uid.isNullOrBlank()) {
+        val uid = auth?.currentUser?.uid
+        if (!uid.isNullOrBlank() && db != null) {
             val syncedSnapshot = runAtomicCascadeTransaction(uid)
             if (syncedSnapshot != null) {
                 _quota.value = syncedSnapshot
@@ -446,15 +445,16 @@ class UsageQuotaManager internal constructor(
         val current = _quota.value
         if (current.graceClaimed || current.hasByokKey) return@withLock false
 
-        val uid = auth.currentUser?.uid
-        if (!uid.isNullOrBlank()) {
+        val uid = auth?.currentUser?.uid
+        val firestore = db
+        if (!uid.isNullOrBlank() && firestore != null) {
             val today = todayIso()
             val ready = ensureRemoteDailyDocReady(uid, today)
-            if (ready != null) {
-                val docRef = dailyDocRef(uid)
+            val docRef = dailyDocRef(uid)
+            if (ready != null && docRef != null) {
                 val path = docRef.path
                 try {
-                    val granted = db.runTransaction { transaction ->
+                    val granted = firestore.runTransaction { transaction ->
                         val snap = transaction.get(docRef)
                         if (!snap.exists()) return@runTransaction false
                         val remoteDate = snap.getString("dateIso") ?: ""
@@ -521,15 +521,16 @@ class UsageQuotaManager internal constructor(
         _quota.value = updated
         saveSnapshotToLocalPrefs(updated)
 
-        val uid = auth.currentUser?.uid
-        if (!uid.isNullOrBlank()) {
+        val uid = auth?.currentUser?.uid
+        val firestore = db
+        if (!uid.isNullOrBlank() && firestore != null) {
             val today = todayIso()
             val ready = ensureRemoteDailyDocReady(uid, today)
-            if (ready != null) {
-                val docRef = dailyDocRef(uid)
+            val docRef = dailyDocRef(uid)
+            if (ready != null && docRef != null) {
                 val path = docRef.path
                 try {
-                    db.runTransaction { transaction ->
+                    firestore.runTransaction { transaction ->
                         val snap = transaction.get(docRef)
                         if (!snap.exists()) return@runTransaction null
                         val currentRemoteEco = snap.getBoolean("ecoLiteMode") ?: false
@@ -559,12 +560,13 @@ class UsageQuotaManager internal constructor(
         feature: AiFeatureType,
         recordCascade: Boolean
     ): Pair<Boolean, QuotaSnapshot?>? {
+        val firestore = db ?: return null
         val today = todayIso()
         ensureRemoteDailyDocReady(uid, today) ?: return null
-        val docRef = dailyDocRef(uid)
+        val docRef = dailyDocRef(uid) ?: return null
         val path = docRef.path
         return try {
-            db.runTransaction { transaction ->
+            firestore.runTransaction { transaction ->
                 val snap = transaction.get(docRef)
                 if (!snap.exists()) return@runTransaction Pair(false, null)
 
@@ -581,7 +583,7 @@ class UsageQuotaManager internal constructor(
 
                 val totalUsed = architectUsed + visionUsed + coachUsed
                 val effectiveLimit = AiModelConfig.STARTER_DAILY_LIMIT + bonusGrace
-                val currentUser = auth.currentUser
+                val currentUser = auth?.currentUser
                 if (totalUsed >= effectiveLimit) {
                     val exhaustedSnapshot = QuotaSnapshot(
                         dateIso = remoteDate,
@@ -645,12 +647,13 @@ class UsageQuotaManager internal constructor(
         uid: String,
         feature: AiFeatureType
     ): QuotaSnapshot? {
+        val firestore = db ?: return null
         val today = todayIso()
         ensureRemoteDailyDocReady(uid, today) ?: return null
-        val docRef = dailyDocRef(uid)
+        val docRef = dailyDocRef(uid) ?: return null
         val path = docRef.path
         return try {
-            db.runTransaction { transaction ->
+            firestore.runTransaction { transaction ->
                 val snap = transaction.get(docRef)
                 if (!snap.exists()) return@runTransaction null
                 val remoteDate = snap.getString("dateIso") ?: today
@@ -681,7 +684,7 @@ class UsageQuotaManager internal constructor(
                     )
                 }
 
-                val currentUser = auth.currentUser
+                val currentUser = auth?.currentUser
                 QuotaSnapshot(
                     dateIso = remoteDate,
                     architectUsed = nextArchitect,
@@ -707,12 +710,13 @@ class UsageQuotaManager internal constructor(
     }
 
     private suspend fun runAtomicCascadeTransaction(uid: String): QuotaSnapshot? {
+        val firestore = db ?: return null
         val today = todayIso()
         ensureRemoteDailyDocReady(uid, today) ?: return null
-        val docRef = dailyDocRef(uid)
+        val docRef = dailyDocRef(uid) ?: return null
         val path = docRef.path
         return try {
-            db.runTransaction { transaction ->
+            firestore.runTransaction { transaction ->
                 val snap = transaction.get(docRef)
                 if (!snap.exists()) return@runTransaction null
                 val remoteDate = snap.getString("dateIso") ?: today
@@ -740,7 +744,7 @@ class UsageQuotaManager internal constructor(
                     )
                 }
 
-                val currentUser = auth.currentUser
+                val currentUser = auth?.currentUser
                 QuotaSnapshot(
                     dateIso = remoteDate,
                     architectUsed = architectUsed,
@@ -840,7 +844,7 @@ class UsageQuotaManager internal constructor(
         if (storedDate != today) {
             resetLocalCountersForDate(today, eco)
         }
-        val currentUser = auth.currentUser
+        val currentUser = auth?.currentUser
         return QuotaSnapshot(
             dateIso = today,
             architectUsed = prefs.getInt(KEY_ARCHITECT_USED, 0),
@@ -877,6 +881,24 @@ class UsageQuotaManager internal constructor(
 
         @Volatile
         private var INSTANCE: UsageQuotaManager? = null
+
+        private fun tryResolveFirestore(context: Context): FirebaseFirestore? {
+            return if (FirebaseApp.getApps(context).isNotEmpty()) {
+                runCatching {
+                    FirebaseFirestore.getInstance(context.getString(R.string.firestore_database_id))
+                }.getOrNull()
+            } else {
+                null
+            }
+        }
+
+        private fun tryResolveAuth(context: Context): FirebaseAuth? {
+            return if (FirebaseApp.getApps(context).isNotEmpty()) {
+                runCatching { Firebase.auth }.getOrNull()
+            } else {
+                null
+            }
+        }
 
         fun getInstance(context: Context): UsageQuotaManager {
             return INSTANCE ?: synchronized(this) {

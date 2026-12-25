@@ -1,5 +1,6 @@
 package com.example.util
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -18,6 +19,8 @@ import com.example.model.CrosshairStyle
 import com.example.model.GameLoadoutProfile
 import com.example.model.PredefinedCrosshairCatalog
 import com.example.model.WeaponClass
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
@@ -40,12 +43,35 @@ object ShareCardGenerator {
     ): Boolean {
         return runCatching {
             val bitmap = renderReticleCardBitmap(context, config, shareCode)
-            val uri = saveBitmapToCache(context, bitmap, "trueaim_reticle.png")
-            bitmap.recycle()
+            val uri = try {
+                saveBitmapToCache(context, bitmap, "trueaim_reticle.png")
+            } finally {
+                bitmap.recycle()
+            }
             val caption = context.getString(R.string.share_card_reticle_caption, shareCode)
             launchImageShareSheet(context, uri, caption)
-            true
         }.getOrDefault(false)
+    }
+
+    suspend fun shareReticleCardAsync(
+        context: Context,
+        config: CrosshairConfig,
+        shareCode: String
+    ): Boolean {
+        val uri = withContext(Dispatchers.IO) {
+            runCatching {
+                val bitmap = renderReticleCardBitmap(context, config, shareCode)
+                try {
+                    saveBitmapToCache(context, bitmap, "trueaim_reticle.png")
+                } finally {
+                    bitmap.recycle()
+                }
+            }.getOrNull()
+        } ?: return false
+        return withContext(Dispatchers.Main) {
+            val caption = context.getString(R.string.share_card_reticle_caption, shareCode)
+            launchImageShareSheet(context, uri, caption)
+        }
     }
 
     fun shareLoadoutCard(
@@ -55,16 +81,43 @@ object ShareCardGenerator {
     ): Boolean {
         return runCatching {
             val bitmap = renderLoadoutCardBitmap(context, loadout, shareCode)
-            val uri = saveBitmapToCache(context, bitmap, "trueaim_loadout.png")
-            bitmap.recycle()
+            val uri = try {
+                saveBitmapToCache(context, bitmap, "trueaim_loadout.png")
+            } finally {
+                bitmap.recycle()
+            }
             val caption = context.getString(
                 R.string.share_card_loadout_caption,
                 loadout.gameName,
                 shareCode
             )
             launchImageShareSheet(context, uri, caption)
-            true
         }.getOrDefault(false)
+    }
+
+    suspend fun shareLoadoutCardAsync(
+        context: Context,
+        loadout: GameLoadoutProfile,
+        shareCode: String
+    ): Boolean {
+        val uri = withContext(Dispatchers.IO) {
+            runCatching {
+                val bitmap = renderLoadoutCardBitmap(context, loadout, shareCode)
+                try {
+                    saveBitmapToCache(context, bitmap, "trueaim_loadout.png")
+                } finally {
+                    bitmap.recycle()
+                }
+            }.getOrNull()
+        } ?: return false
+        return withContext(Dispatchers.Main) {
+            val caption = context.getString(
+                R.string.share_card_loadout_caption,
+                loadout.gameName,
+                shareCode
+            )
+            launchImageShareSheet(context, uri, caption)
+        }
     }
 
     private fun saveBitmapToCache(context: Context, bitmap: Bitmap, fileName: String): Uri {
@@ -80,20 +133,24 @@ object ShareCardGenerator {
         )
     }
 
-    private fun launchImageShareSheet(context: Context, uri: Uri, caption: String) {
+    private fun launchImageShareSheet(context: Context, uri: Uri, caption: String): Boolean {
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_TEXT, caption)
+            clipData = ClipData.newRawUri("", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         val chooser = Intent.createChooser(
             sendIntent,
             context.getString(R.string.share_chooser_title)
         ).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        context.startActivity(chooser)
+        return runCatching {
+            context.startActivity(chooser)
+            true
+        }.getOrDefault(false)
     }
 
     private fun renderReticleCardBitmap(

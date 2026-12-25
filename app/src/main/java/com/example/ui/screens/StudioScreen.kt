@@ -121,6 +121,7 @@ import com.example.ui.theme.NeonGreen
 import com.example.ui.theme.PolarWhite
 import com.example.ui.theme.ReticleColors
 import com.example.ui.theme.tvFocusable
+import com.example.util.SystemIntentHelper
 import java.util.Locale
 import kotlin.math.abs
 
@@ -166,11 +167,7 @@ fun StudioScreen(
                         isOverlayPermissionGranted = isOverlayPermissionGranted,
                         isOverlayActive = isOverlayActive,
                         onOpenPermissionSettings = {
-                            val intent = Intent(
-                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                Uri.parse("package:${context.packageName}")
-                            )
-                            context.startActivity(intent)
+                            SystemIntentHelper.openOverlayPermissionSettings(context)
                         },
                         onToggleOverlay = onToggleOverlay,
                         onNavigateToGallery = onNavigateToGallery,
@@ -1874,7 +1871,7 @@ fun AlphaTransparencySection(
             Spacer(modifier = Modifier.height(10.dp))
 
             Slider(
-                value = opacity,
+                value = opacity.coerceIn(0.10f, 1.00f),
                 onValueChange = onOpacityChange,
                 valueRange = 0.10f..1.00f,
                 colors = SliderDefaults.colors(
@@ -1963,7 +1960,7 @@ fun GeometrySlidersSection(
             SliderRow(
                 label = stringResource(R.string.line_thickness_label),
                 valueDisplay = stringResource(R.string.unit_dp_float, config.thicknessDp),
-                value = config.thicknessDp,
+                value = config.thicknessDp.coerceIn(1f, 10f),
                 range = 1f..10f,
                 onValueChange = { v -> onUpdate { it.copy(thicknessDp = v) } }
             )
@@ -1971,7 +1968,7 @@ fun GeometrySlidersSection(
             SliderRow(
                 label = stringResource(R.string.center_gap_label),
                 valueDisplay = stringResource(R.string.unit_dp_int, config.gapDp.toInt()),
-                value = config.gapDp,
+                value = config.gapDp.coerceIn(0f, 35f),
                 range = 0f..35f,
                 onValueChange = { v -> onUpdate { it.copy(gapDp = v) } }
             )
@@ -1980,7 +1977,7 @@ fun GeometrySlidersSection(
                 SliderRow(
                     label = stringResource(R.string.dot_size_label),
                     valueDisplay = stringResource(R.string.unit_dp_float, config.centerDotSizeDp),
-                    value = config.centerDotSizeDp,
+                    value = config.centerDotSizeDp.coerceIn(1f, 12f),
                     range = 1f..12f,
                     onValueChange = { v -> onUpdate { it.copy(centerDotSizeDp = v) } }
                 )
@@ -2032,7 +2029,7 @@ fun GeometrySlidersSection(
                 }
             }
             Slider(
-                value = config.rotationDeg,
+                value = config.rotationDeg.coerceIn(0f, 360f),
                 onValueChange = { v -> onUpdate { it.copy(rotationDeg = v) } },
                 valueRange = 0f..360f,
                 colors = SliderDefaults.colors(

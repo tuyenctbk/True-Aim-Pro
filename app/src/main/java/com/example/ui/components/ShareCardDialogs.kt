@@ -46,7 +46,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,6 +74,7 @@ import com.example.ui.theme.ArenaDarkCanvas
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.NeonGreen
 import com.example.util.ShareCardGenerator
+import com.example.util.SystemIntentHelper
 import java.util.Locale
 
 @Composable
@@ -82,6 +85,8 @@ fun ShareCrosshairCardDialog(
 ) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    var isSharingCard by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = Visual Card, 1 = Short Code, 2 = JSON
     val jsonString = remember(config) { config.toJson() }
     val displayName = PredefinedCrosshairCatalog.resolveDisplayName(context, config)
@@ -189,12 +194,20 @@ fun ShareCrosshairCardDialog(
         },
         confirmButton = {
             Button(
+                enabled = !isSharingCard,
                 onClick = {
                     when (selectedTab) {
                         0 -> {
-                            val ok = ShareCardGenerator.shareReticleCard(context, config, shortCode)
-                            if (!ok) {
-                                Toast.makeText(context, shareErrorMsg, Toast.LENGTH_SHORT).show()
+                            scope.launch {
+                                isSharingCard = true
+                                try {
+                                    val ok = ShareCardGenerator.shareReticleCardAsync(context, config, shortCode)
+                                    if (!ok) {
+                                        Toast.makeText(context, shareErrorMsg, Toast.LENGTH_SHORT).show()
+                                    }
+                                } finally {
+                                    isSharingCard = false
+                                }
                             }
                         }
 
@@ -203,7 +216,7 @@ fun ShareCrosshairCardDialog(
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, shareMsgShort)
                             }
-                            context.startActivity(Intent.createChooser(sendIntent, shareChooserTitle))
+                            SystemIntentHelper.launchChooserSafely(context, sendIntent, shareChooserTitle)
                         }
 
                         else -> {
@@ -211,7 +224,7 @@ fun ShareCrosshairCardDialog(
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, shareMsgJson)
                             }
-                            context.startActivity(Intent.createChooser(sendIntent, shareChooserTitle))
+                            SystemIntentHelper.launchChooserSafely(context, sendIntent, shareChooserTitle)
                         }
                     }
                 },
@@ -264,6 +277,8 @@ fun ShareLoadoutCardDialog(
 ) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    var isSharingCard by remember { mutableStateOf(false) }
     val copiedMsg = stringResource(R.string.loadout_code_copied_toast)
     val shareErrorMsg = stringResource(R.string.share_card_error_toast)
     val shareChooserTitle = stringResource(R.string.share_chooser_title)
@@ -332,7 +347,7 @@ fun ShareLoadoutCardDialog(
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, shareTextCaption)
                         }
-                        context.startActivity(Intent.createChooser(sendIntent, shareChooserTitle))
+                        SystemIntentHelper.launchChooserSafely(context, sendIntent, shareChooserTitle)
                     },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
@@ -356,10 +371,18 @@ fun ShareLoadoutCardDialog(
         },
         confirmButton = {
             Button(
+                enabled = !isSharingCard,
                 onClick = {
-                    val ok = ShareCardGenerator.shareLoadoutCard(context, loadout, shareCode)
-                    if (!ok) {
-                        Toast.makeText(context, shareErrorMsg, Toast.LENGTH_SHORT).show()
+                    scope.launch {
+                        isSharingCard = true
+                        try {
+                            val ok = ShareCardGenerator.shareLoadoutCardAsync(context, loadout, shareCode)
+                            if (!ok) {
+                                Toast.makeText(context, shareErrorMsg, Toast.LENGTH_SHORT).show()
+                            }
+                        } finally {
+                            isSharingCard = false
+                        }
                     }
                 },
                 colors = ButtonDefaults.buttonColors(
@@ -622,7 +645,6 @@ fun ImportSharePayloadDialog(
         confirmButton = {
             val invalidCodeMsg = stringResource(R.string.invalid_code_toast)
             val reticleSuccessMsg = stringResource(R.string.import_success_toast)
-            val loadoutSuccessFmt = stringResource(R.string.import_loadout_success_toast)
             Button(
                 onClick = {
                     val result = onImportCode(inputCode)
@@ -634,7 +656,7 @@ fun ImportSharePayloadDialog(
                         is DecodedSharePayload.Loadout -> {
                             Toast.makeText(
                                 context,
-                                String.format(Locale.getDefault(), loadoutSuccessFmt, result.profile.gameName),
+                                context.getString(R.string.import_loadout_success_toast, result.profile.gameName),
                                 Toast.LENGTH_SHORT
                             ).show()
                         }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -73,6 +74,7 @@ import com.example.model.PredefinedCrosshairCatalog
 import com.example.model.WeaponClass
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.NeonGreen
+import java.util.Locale
 
 private enum class QuickPillMode {
     LOCKED,
@@ -105,9 +107,9 @@ internal fun PersistentFloatingQuickToggle(
     }
 
     val edgeShape = if (dockedRight) {
-        RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp, topEnd = 0.dp, bottomEnd = 0.dp)
+        AbsoluteRoundedCornerShape(topLeft = 18.dp, bottomLeft = 18.dp, topRight = 0.dp, bottomRight = 0.dp)
     } else {
-        RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = 18.dp, bottomEnd = 18.dp)
+        AbsoluteRoundedCornerShape(topLeft = 0.dp, bottomLeft = 0.dp, topRight = 18.dp, bottomRight = 18.dp)
     }
 
     AnimatedContent(
@@ -531,7 +533,7 @@ internal fun CalibrateFloatingWidget(
                                     )
                                     .clickable { onSelectWeapon(weapon) }
                                     .padding(horizontal = 4.dp, vertical = 6.dp)
-                                    .testTag("hud_weapon_slot_${weapon.name.lowercase()}"),
+                                    .testTag("hud_weapon_slot_${weapon.name.lowercase(Locale.ROOT)}"),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
                             ) {

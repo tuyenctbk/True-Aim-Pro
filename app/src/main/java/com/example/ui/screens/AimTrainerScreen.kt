@@ -40,6 +40,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -47,7 +48,6 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.TrackChanges
@@ -100,6 +100,7 @@ import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.NeonGreen
 import com.example.ui.theme.SolarYellow
 import com.example.ui.theme.tvFocusable
+import java.util.Locale
 
 @Composable
 fun AimTrainerScreen(
@@ -589,7 +590,7 @@ fun AimTrainerScreen(
                                                 )
                                                 .clickable { viewModel.setDrillMode(mode) }
                                                 .tvFocusable(RoundedCornerShape(12.dp), MaterialTheme.colorScheme.primary)
-                                                .testTag("drill_mode_${mode.name.lowercase()}")
+                                                .testTag("drill_mode_${mode.name.lowercase(Locale.ROOT)}")
                                                 .padding(horizontal = 6.dp, vertical = 10.dp),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -646,7 +647,7 @@ fun AimTrainerScreen(
                                                 )
                                                 .clickable { viewModel.setDifficulty(diff) }
                                                 .tvFocusable(RoundedCornerShape(12.dp), MaterialTheme.colorScheme.primary)
-                                                .testTag("difficulty_${diff.name.lowercase()}")
+                                                .testTag("difficulty_${diff.name.lowercase(Locale.ROOT)}")
                                                 .padding(horizontal = 12.dp, vertical = 10.dp)
                                         ) {
                                             Text(
@@ -739,7 +740,7 @@ private fun AimModeTopTabBar(
         )
         AimSegmentTabButton(
             label = stringResource(R.string.aim_tab_progress),
-            icon = Icons.Default.ShowChart,
+            icon = Icons.AutoMirrored.Filled.ShowChart,
             selected = activeTab == 1,
             badgeText = if (dailyStreakDays > 0) {
                 stringResource(R.string.aim_tab_streak_badge_format, dailyStreakDays)
@@ -1130,7 +1131,7 @@ fun SummaryScoreCard(
                         .testTag("aim_summary_view_progress_btn")
                 ) {
                     Icon(
-                        imageVector = Icons.Default.ShowChart,
+                        imageVector = Icons.AutoMirrored.Filled.ShowChart,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(18.dp)
