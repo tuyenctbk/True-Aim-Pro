@@ -883,13 +883,15 @@ class UsageQuotaManager internal constructor(
         private var INSTANCE: UsageQuotaManager? = null
 
         private fun tryResolveFirestore(context: Context): FirebaseFirestore? {
-            return if (FirebaseApp.getApps(context).isNotEmpty()) {
-                runCatching {
-                    FirebaseFirestore.getInstance(context.getString(R.string.firestore_database_id))
-                }.getOrNull()
-            } else {
-                null
+            val databaseId = runCatching {
+                context.getString(R.string.firestore_database_id).trim()
+            }.getOrNull().orEmpty()
+            if (databaseId.isEmpty() || FirebaseApp.getApps(context).isEmpty()) {
+                return null
             }
+            return runCatching {
+                FirebaseFirestore.getInstance(databaseId)
+            }.getOrNull()
         }
 
         private fun tryResolveAuth(context: Context): FirebaseAuth? {
